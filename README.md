@@ -7,32 +7,6 @@ Bu depo, **TÜBİTAK BİLGEM** tarafından geliştirilen [`BILGEM-AI/Bilge-embed
 - **ONNX Model Ağırlıkları (Hugging Face):** `https://huggingface.co/meminksr/Bilge-embedding-1B-ONNX` 
 - **Temel Model (TÜBİTAK BİLGEM):** [BILGEM-AI/Bilge-embedding-1B](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B)
 
----
-
-## Depo Yapısı
-
-```text
-.
-├── .gitattributes
-├── .gitignore
-├── LICENSE                         # Kod deposu lisansı (Apache-2.0)
-├── NOTICE                          # TÜBİTAK BİLGEM atıf ve lisans bilgilendirmesi
-├── README.md
-├── bilge_onnx.py                   # Sıfır-PyTorch ONNX Runtime çıkarım ve niceleme sınıfı
-├── requirements.txt                # Dönüştürme, niceleme, kalibrasyon ve benchmark bağımlılıkları
-├── requirements-inference.txt      # Yalnızca çıkarım (inference) için hafif bağımlılıklar
-├── calibration/
-│   ├── calibration_meta.json       # 167 örneklik kalibrasyon kümesi özet metrikleri
-│   └── int8_ranges.npy             # (2, 2048) boyutlu Türkçe INT8 vektör niceleme aralıkları
-├── sonuclar/
-│   └── benchmark_results.json      # PyTorch BF16, ONNX FP32/INT8 ve vektör niceleme sonuçları
-└── scripts/
-    ├── verify_env.py               # PyTorch / CUDA ortam ve temel model doğrulama betiği
-    ├── export_onnx.py              # PyTorch -> ONNX FP32 dışa aktarım (Mean Pooling + L2 Norm dahil)
-    ├── quantize_onnx.py            # ONNX FP32 -> ONNX INT8 (QUInt8, MatMul/Gemm) dinamik niceleme
-    ├── calibrate_embeddings.py     # Çok alanlı Türkçe kalibrasyon kümesi ile int8_ranges.npy üretimi
-    └── benchmark_optimized.py      # Doğruluk, hız ve vektör niceleme benchmark betiği
-```
 
 ---
 
