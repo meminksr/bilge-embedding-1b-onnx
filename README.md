@@ -1,4 +1,4 @@
-# Bilge-embedding-1B ONNX (INT8 & Quantized Embeddings) — Kaynak Kod Deposu
+# Bilge-embedding-1B ONNX (INT8 & Quantized Embeddings) 
 
 > **Built with Bilge — [https://bilge.gov.tr/license](https://bilge.gov.tr/license)** *(Bilge ile geliştirilmiştir)*
 
