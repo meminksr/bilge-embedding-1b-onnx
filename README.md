@@ -4,7 +4,7 @@
 
 Bu depo, **TÜBİTAK BİLGEM** tarafından geliştirilen [`BILGEM-AI/Bilge-embedding-1B`](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B) Türkçe metin gömme (embedding) modelini **ONNX FP32 / INT8** formatına dönüştürmek, **kalibreli INT8 (4x) & Binary (32x)** vektör niceleme aralıklarını hesaplamak, doğrulamak ve **PyTorch / Transformers bağımlılığı olmadan** CPU üzerinde çalıştırmak için hazırlanan açık kaynaklı kodları, kalibrasyon verilerini ve benchmark sonuçlarını içerir.
 
-- **ONNX Model Ağırlıkları (Hugging Face):** `https://huggingface.co/<KULLANICI_ADINIZ>/<HF_MODEL_REPOSU>` *(Yüklediğiniz Hugging Face model adresinizle güncelleyin)*
+- **ONNX Model Ağırlıkları (Hugging Face):** `https://huggingface.co/meminksr/Bilge-embedding-1B-ONNX` 
 - **Temel Model (TÜBİTAK BİLGEM):** [BILGEM-AI/Bilge-embedding-1B](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B)
 
 ---
