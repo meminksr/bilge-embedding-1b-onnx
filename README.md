@@ -162,13 +162,3 @@ Ayrıntılı ham çıktılar [`sonuclar/benchmark_results.json`](sonuclar/benchm
 
 ---
 
-## Atıf (Citation)
-
-```bibtex
-@misc{bilge2026,
-  title        = {Bilge: A Family of Turkish-First Large Language Models},
-  author       = {{TÜBİTAK BİLGEM Bilge Team}},
-  year         = {2026},
-  publisher    = {TÜBİTAK BİLGEM}
-}
-```
