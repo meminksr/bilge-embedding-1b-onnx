@@ -34,7 +34,7 @@ pip install -r requirements-inference.txt
 Hugging Face deposundaki `onnx/`, `tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json`, `config.json` ve `config_sentence_transformers.json` dosyalarını yerel bir klasöre (ör. `./Bilge-embedding-1B-onnx`) indirin. Bu depodaki `calibration/` klasörü de aynı dizinde bulunduğunda `BilgeOnnxEmbedder` kalibrasyon aralıklarını otomatik yükler:
 
 ```bash
-huggingface-cli download <KULLANICI_ADINIZ>/<HF_MODEL_REPOSU> --local-dir ./Bilge-embedding-1B-onnx
+huggingface-cli download meminksr/Bilge-embeddings-1B-ONNX --local-dir ./Bilge-embedding-1B-onnx
 ```
 
 ### 3. Temel Kullanım ve İki Aşamalı Arama
