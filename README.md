@@ -7,7 +7,6 @@ Bu depo, **TÜBİTAK BİLGEM** tarafından geliştirilen [`BILGEM-AI/Bilge-embed
 - **ONNX Model Ağırlıkları (Hugging Face):** `https://huggingface.co/meminksr/Bilge-embedding-1B-ONNX` 
 - **Temel Model (TÜBİTAK BİLGEM):** [BILGEM-AI/Bilge-embedding-1B](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B)
 
-
 ---
 
 ## Öne Çıkan Özellikler
@@ -74,6 +73,21 @@ results = embedder.two_stage_search(
     top_k=1,
 )
 print(results)
+```
+
+### 4. Docker ile Çalıştırma (PyTorch'suz Minimal İmaj)
+
+PyTorch kurmadan sadece `onnxruntime`, `tokenizers` ve `numpy` içeren hafif konteyneri derleyin ve Hugging Face'ten indirdiğiniz model klasörünü `/models` dizinine bağlayarak çalıştırın:
+
+```bash
+docker build -t bilge-embedding-1b-onnx .
+
+# Doğrulama / smoke test (varsayılan: onnx/model_int8.onnx)
+docker run --rm -v /path/to/Bilge-embedding-1B-onnx:/models bilge-embedding-1b-onnx
+
+# FP32 sürümle veya özel bir komutla çalıştırmak için:
+docker run --rm -e MODEL_FILE=onnx/model.onnx -v /path/to/Bilge-embedding-1B-onnx:/models bilge-embedding-1b-onnx \
+  python -c "import os; from bilge_onnx import BilgeOnnxEmbedder; e = BilgeOnnxEmbedder(os.environ['MODEL_DIR'], model_file=os.environ['MODEL_FILE']); print(e.encode_query(['Merhaba dünya']).shape)"
 ```
 
 ---
