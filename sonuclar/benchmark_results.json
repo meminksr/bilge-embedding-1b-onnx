@@ -1,0 +1,99 @@
+{
+  "pytorch_baseline": {
+    "backend": "PyTorch BF16 (CUDA)",
+    "disk_size_mb": 2418.64,
+    "load_time_s": 1.666,
+    "retrieval_encode_s": 0.195,
+    "peak_vram_mb": 2442.4,
+    "readme_argmax": [
+      0,
+      2
+    ],
+    "readme_top1_acc": 1.0,
+    "mini_retrieval_top1_acc": 1.0,
+    "sts_positive_mean": 0.7794,
+    "sts_negative_mean": 0.294,
+    "sts_margin": 0.4854,
+    "classification_intra_mean": 0.7517,
+    "classification_inter_mean": 0.4227,
+    "clustering_intra_mean": 0.6409,
+    "clustering_inter_mean": 0.4778
+  },
+  "onnx_fp32": {
+    "backend": "ONNX FP32 (CPU)",
+    "disk_size_mb": 4837.95,
+    "load_time_s": 11.164,
+    "retrieval_encode_s": 4.567,
+    "cosine_fidelity_vs_pytorch": 0.99996,
+    "readme_argmax": [
+      0,
+      2
+    ],
+    "readme_top1_acc": 1.0,
+    "mini_retrieval_top1_acc": 1.0,
+    "argmax_agreement_vs_pytorch": 1.0,
+    "sts_positive_mean": 0.7816,
+    "sts_negative_mean": 0.2956,
+    "sts_margin": 0.486,
+    "classification_intra_mean": 0.7529,
+    "classification_inter_mean": 0.4228,
+    "clustering_intra_mean": 0.6412,
+    "clustering_inter_mean": 0.4777
+  },
+  "onnx_int8": {
+    "backend": "ONNX INT8 (CPU)",
+    "disk_size_mb": 2054.33,
+    "load_time_s": 2.787,
+    "retrieval_encode_s": 2.706,
+    "cosine_fidelity_vs_pytorch": 0.981226,
+    "readme_argmax": [
+      0,
+      2
+    ],
+    "readme_top1_acc": 1.0,
+    "mini_retrieval_top1_acc": 1.0,
+    "argmax_agreement_vs_pytorch": 1.0,
+    "sts_positive_mean": 0.779,
+    "sts_negative_mean": 0.302,
+    "sts_margin": 0.477,
+    "classification_intra_mean": 0.7458,
+    "classification_inter_mean": 0.4274,
+    "clustering_intra_mean": 0.6277,
+    "clustering_inter_mean": 0.4763,
+    "speedup_vs_onnx_fp32": 1.69
+  },
+  "embedding_quantization": {
+    "float32": {
+      "precision": "float32",
+      "bytes_per_vector": 8192,
+      "compression_vs_fp32": "1x",
+      "storage_1m_vectors_gb": 7.629,
+      "mini_retrieval_top1_acc": 1.0,
+      "pearson_vs_fp32": 1.0,
+      "spearman_vs_fp32": 1.0
+    },
+    "int8": {
+      "precision": "int8",
+      "bytes_per_vector": 2048,
+      "compression_vs_fp32": "4x",
+      "storage_1m_vectors_gb": 1.907,
+      "mini_retrieval_top1_acc": 1.0,
+      "pearson_vs_fp32": 0.98744,
+      "spearman_vs_fp32": 0.94323
+    },
+    "ubinary": {
+      "precision": "ubinary",
+      "bytes_per_vector": 256,
+      "compression_vs_fp32": "32x",
+      "storage_1m_vectors_gb": 0.238,
+      "mini_retrieval_top1_acc": 1.0,
+      "pearson_vs_fp32": 0.98292,
+      "spearman_vs_fp32": 0.92482
+    },
+    "two_stage_ubinary_plus_int8": {
+      "storage_1m_vectors_gb": 2.146,
+      "top_k_candidates": 5,
+      "mini_retrieval_top1_acc": 1.0
+    }
+  }
+}

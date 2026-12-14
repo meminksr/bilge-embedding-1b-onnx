@@ -1,0 +1,19 @@
+{
+  "num_samples": 167,
+  "embedding_dim": 2048,
+  "ranges_shape": [
+    2,
+    2048
+  ],
+  "global_min": -0.373046875,
+  "global_max": 0.20703125,
+  "mean_dim_range": 0.10427796840667725,
+  "mean_dim_std": 0.01984104886651039,
+  "prompt_mix": {
+    "document": 117,
+    "query": 20,
+    "sts": 10,
+    "classification": 10,
+    "clustering": 10
+  }
+}

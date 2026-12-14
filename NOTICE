@@ -1,0 +1,12 @@
+This repository contains ONNX conversion, dynamic INT8 quantization, Turkish embedding
+calibration, benchmarking scripts, and zero-PyTorch ONNX Runtime inference utilities
+developed for `BILGEM-AI/Bilge-embedding-1B` by TÜBİTAK BİLGEM.
+
+Built with Bilge — https://bilge.gov.tr/license
+(Bilge ile geliştirilmiştir)
+
+Note on Licensing:
+- The source code in this repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+- The underlying `BILGEM-AI/Bilge-embedding-1B` model weights, tokenizer, and derived ONNX
+  model weights hosted separately on Hugging Face are governed by the TÜBİTAK Bilge
+  Community License Agreement (`bilge-community-1.0`): https://bilge.gov.tr/license
