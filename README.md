@@ -17,6 +17,9 @@ Bu depo, **TÜBİTAK BİLGEM** tarafından geliştirilen [`BILGEM-AI/Bilge-embed
   - ONNX FP32'ye göre **2.36x daha küçük** (`2054.33 MB` vs `4837.95 MB`)
   - CPU üzerinde **1.69x daha hızlı encode**, **4.0x daha hızlı yükleme** (`2.787s` vs `11.164s`)
   - PyTorch `BF16` ile **`0.981226` kosinüs uyumu** ve **%100 Top-1 retrieval başarımı**
+- **Tam 8-bit (`model_int8_full.onnx`) ve 4-bit (`model_int4.onnx`) Niceleme:** `scripts/quantize_onnx_advanced.py` ile 144K kelimelik gömme tablosu (`Gather`) da nicelenir:
+  - `model_int8_full.onnx` (`MatMul` + `Gather`, 8-bit): **`1210.58 MB`** (FP32'ye göre **4.00x** küçük, FP32 kosinüs uyumu `0.986655`)
+  - `model_int4.onnx` (`MatMulNBits` + `GatherBlockQuantized`, 4-bit, `block_size=128`): **`643.40 MB`** (FP32'ye göre **7.52x** küçük, FP32 kosinüs uyumu `0.982527`)
 - **Sıfır PyTorch Çıkarım (`bilge_onnx.py`):** Üretim ortamında yalnızca `onnxruntime`, `tokenizers` ve `numpy` ile çalışır.
 - **Kalibreli INT8 (4x) & Binary (32x) Embedding Niceleme + İki Aşamalı Arama:** `calibration/int8_ranges.npy` ile vektör başına bellek maliyeti `8192 B` -> `2048 B` (`int8`) veya `256 B` (`ubinary`) seviyesine iner; `two_stage_search()` ile `ubinary` Hamming ön elemesi + `int8` yeniden puanlama yapılır.
 
@@ -113,8 +116,11 @@ python scripts/verify_env.py --base-model ./Bilge-embedding-1B-base
 # 2. PyTorch -> ONNX FP32 dışa aktarım
 python scripts/export_onnx.py --base-model ./Bilge-embedding-1B-base --output-dir ./outputs/Bilge-embedding-1B-onnx
 
-# 3. ONNX FP32 -> ONNX INT8 dinamik niceleme
+# 3. ONNX FP32 -> ONNX INT8 dinamik niceleme (sadece MatMul/Gemm)
 python scripts/quantize_onnx.py --onnx-dir ./outputs/Bilge-embedding-1B-onnx/onnx
+
+# 3b. Gelişmiş niceleme: Gömme tablosu dahil Tam INT8 (1210 MB) ve 4-bit MatMulNBits INT4 (643 MB)
+python scripts/quantize_onnx_advanced.py --output-dir ./outputs/Bilge-embedding-1B-onnx --variant all
 
 # 4. 167 örneklik Türkçe kalibrasyon kümesiyle int8_ranges.npy hesaplama
 python scripts/calibrate_embeddings.py --base-model ./Bilge-embedding-1B-base --output-dir ./outputs/Bilge-embedding-1B-onnx
@@ -153,6 +159,15 @@ Ayrıntılı ham çıktılar [`sonuclar/benchmark_results.json`](sonuclar/benchm
 | `int8` *(kalibreli)* | 2048 B | **4x** | **1.907 GiB** | 100.0% | 0.98744 | 0.94323 |
 | `ubinary` *(bit-packed)* | 256 B | **32x** | **0.238 GiB** (~244 MiB) | 100.0% | 0.98292 | 0.92482 |
 | `ubinary` + `int8` *(2 aşamalı)* | 256 + 2048 B | 3.56x | 2.146 GiB | 100.0% | — | — |
+
+### 4. Gelişmiş Niceleme Sürümleri (Gömme Tablosu Dahil INT8-Full & INT4 `MatMulNBits`)
+
+| Sürüm | Nicelenen Katmanlar | Disk Boyutu | Sıkıştırma (vs FP32) | FP32 ile Kosinüs Uyumu | Argmax |
+|---|---|---:|---:|---:|---:|
+| `model.onnx` | Hiçbiri (FP32) | `4837.95 MB` | `1.00x` | `1.000000` | `[0, 2]` |
+| `model_int8.onnx` | `MatMul` (8-bit) | `2054.33 MB` | `2.36x` | `0.987251` | `[0, 2]` |
+| **`model_int8_full.onnx`** | **`MatMul` + `Gather` (8-bit)** | **`1210.58 MB`** | **`4.00x`** | **`0.986655`** | `[0, 2]` |
+| **`model_int4.onnx`** | **`MatMul` + `Gather` (4-bit, `block_size=128`)** | **`643.40 MB`** | **`7.52x`** | **`0.982527`** | `[0, 2]` |
 
 ---
 
