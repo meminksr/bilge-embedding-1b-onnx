@@ -3,10 +3,14 @@ calibration, benchmarking scripts, and zero-PyTorch ONNX Runtime inference utili
 developed for `BILGEM-AI/Bilge-embedding-1B` by TÜBİTAK BİLGEM.
 
 Built with Bilge — https://bilge.gov.tr/license
-(Bilge ile geliştirilmiştir)
+Bilge ile geliştirilmiştir — https://bilge.gov.tr/license
+
+This is an independent, community-maintained project and is NOT an official
+release of, or endorsed by, TÜBİTAK BİLGEM.
 
 Note on Licensing:
 - The source code in this repository is licensed under the Apache License, Version 2.0 (see LICENSE).
 - The underlying `BILGEM-AI/Bilge-embedding-1B` model weights, tokenizer, and derived ONNX
-  model weights hosted separately on Hugging Face are governed by the TÜBİTAK Bilge
-  Community License Agreement (`bilge-community-1.0`): https://bilge.gov.tr/license
+  model weights hosted separately at `https://huggingface.co/meminksr/meminksr-Bilge-embedding-1B-ONNX`
+  are governed by the TÜBİTAK Bilge Community License Agreement (`bilge-community-1.0`):
+  https://bilge.gov.tr/license

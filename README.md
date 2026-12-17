@@ -1,10 +1,11 @@
-# Bilge-embedding-1B ONNX (INT8 & Quantized Embeddings) 
+# meminksr-Bilge-embedding-1B-ONNX — Kaynak Kod Deposu
 
-> **Built with Bilge — [https://bilge.gov.tr/license](https://bilge.gov.tr/license)** *(Bilge ile geliştirilmiştir)*
+> **Bilge ile geliştirilmiştir — [https://bilge.gov.tr/license](https://bilge.gov.tr/license)**  
+> **Built with Bilge — [https://bilge.gov.tr/license](https://bilge.gov.tr/license)**
 
-Bu depo, **TÜBİTAK BİLGEM** tarafından geliştirilen [`BILGEM-AI/Bilge-embedding-1B`](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B) Türkçe metin gömme (embedding) modelini **ONNX FP32 / INT8** formatına dönüştürmek, **kalibreli INT8 (4x) & Binary (32x)** vektör niceleme aralıklarını hesaplamak, doğrulamak ve **PyTorch / Transformers bağımlılığı olmadan** CPU üzerinde çalıştırmak için hazırlanan açık kaynaklı kodları, kalibrasyon verilerini ve benchmark sonuçlarını içerir.
+Bu depo, **TÜBİTAK BİLGEM** tarafından geliştirilen [`BILGEM-AI/Bilge-embedding-1B`](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B) Türkçe metin gömme (embedding) modelini **ONNX FP32 / INT8** formatına dönüştürmek, **kalibreli INT8 (4x) & Binary (32x)** vektör niceleme aralıklarını hesaplamak, doğrulamak ve **PyTorch / Transformers bağımlılığı olmadan** CPU üzerinde çalıştırmak için hazırlanan bağımsız bir topluluk projesidir *(resmi bir TÜBİTAK BİLGEM yayını değildir)*.
 
-- **ONNX Model Ağırlıkları (Hugging Face):** `https://huggingface.co/meminksr/Bilge-embedding-1B-ONNX` 
+- **ONNX Model Ağırlıkları (Hugging Face):** [meminksr/meminksr-Bilge-embedding-1B-ONNX](https://huggingface.co/meminksr/meminksr-Bilge-embedding-1B-ONNX)
 - **Temel Model (TÜBİTAK BİLGEM):** [BILGEM-AI/Bilge-embedding-1B](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B)
 
 ---
@@ -34,7 +35,7 @@ pip install -r requirements-inference.txt
 Hugging Face deposundaki `onnx/`, `tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json`, `config.json` ve `config_sentence_transformers.json` dosyalarını yerel bir klasöre (ör. `./Bilge-embedding-1B-onnx`) indirin. Bu depodaki `calibration/` klasörü de aynı dizinde bulunduğunda `BilgeOnnxEmbedder` kalibrasyon aralıklarını otomatik yükler:
 
 ```bash
-huggingface-cli download meminksr/Bilge-embeddings-1B-ONNX --local-dir ./Bilge-embedding-1B-onnx
+hf download meminksr/meminksr-Bilge-embedding-1B-ONNX --local-dir ./meminksr-Bilge-embedding-1B-ONNX
 ```
 
 ### 3. Temel Kullanım ve İki Aşamalı Arama
