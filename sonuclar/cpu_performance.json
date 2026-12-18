@@ -1,0 +1,339 @@
+{
+  "metadata": {
+    "cpu_name": "AMD Ryzen 7 6800H with Radeon Graphics",
+    "physical_cores": 8,
+    "logical_cores": 16,
+    "total_ram_gb": 15.26,
+    "os": "Windows 11",
+    "python": "3.14.0",
+    "torch": "2.11.0+cu128",
+    "onnxruntime": "1.32.0",
+    "threads_used": 8,
+    "warmup_runs": 2,
+    "timed_runs": 5,
+    "scenarios": [
+      {
+        "batch_size": 1,
+        "seq_len": 64
+      },
+      {
+        "batch_size": 1,
+        "seq_len": 256
+      },
+      {
+        "batch_size": 1,
+        "seq_len": 512
+      },
+      {
+        "batch_size": 8,
+        "seq_len": 64
+      },
+      {
+        "batch_size": 8,
+        "seq_len": 256
+      }
+    ]
+  },
+  "results": [
+    {
+      "variant": "pytorch_fp32_cpu",
+      "label": "PyTorch FP32 (CPU)",
+      "disk_size_mb": 2418.64,
+      "load_time_s": 4.977,
+      "rss_after_load_mb": 3409.7,
+      "peak_ram_mb": 7261.8,
+      "scenarios": {
+        "b1_s64": {
+          "batch_size": 1,
+          "seq_len": 64,
+          "p50_ms": 1096.52,
+          "p95_ms": 1125.18,
+          "mean_ms": 1068.32,
+          "std_ms": 59.51,
+          "sentences_per_sec": 0.91,
+          "tokens_per_sec": 58.4
+        },
+        "b1_s256": {
+          "batch_size": 1,
+          "seq_len": 256,
+          "p50_ms": 1699.77,
+          "p95_ms": 1795.14,
+          "mean_ms": 1706.23,
+          "std_ms": 72.4,
+          "sentences_per_sec": 0.59,
+          "tokens_per_sec": 150.6
+        },
+        "b1_s512": {
+          "batch_size": 1,
+          "seq_len": 512,
+          "p50_ms": 3024.69,
+          "p95_ms": 3258.36,
+          "mean_ms": 3091.71,
+          "std_ms": 137.94,
+          "sentences_per_sec": 0.33,
+          "tokens_per_sec": 169.3
+        },
+        "b8_s64": {
+          "batch_size": 8,
+          "seq_len": 64,
+          "p50_ms": 3498.12,
+          "p95_ms": 4052.08,
+          "mean_ms": 3530.18,
+          "std_ms": 352.3,
+          "sentences_per_sec": 2.29,
+          "tokens_per_sec": 146.4
+        },
+        "b8_s256": {
+          "batch_size": 8,
+          "seq_len": 256,
+          "p50_ms": 13999.15,
+          "p95_ms": 17024.41,
+          "mean_ms": 14634.6,
+          "std_ms": 1554.5,
+          "sentences_per_sec": 0.57,
+          "tokens_per_sec": 146.3
+        }
+      }
+    },
+    {
+      "variant": "onnx_fp32_cpu",
+      "label": "ONNX FP32 (CPU)",
+      "disk_size_mb": 4837.95,
+      "load_time_s": 14.806,
+      "rss_after_load_mb": 3787.5,
+      "peak_ram_mb": 4064.6,
+      "scenarios": {
+        "b1_s64": {
+          "batch_size": 1,
+          "seq_len": 64,
+          "p50_ms": 392.74,
+          "p95_ms": 405.16,
+          "mean_ms": 389.6,
+          "std_ms": 15.28,
+          "sentences_per_sec": 2.55,
+          "tokens_per_sec": 163.0
+        },
+        "b1_s256": {
+          "batch_size": 1,
+          "seq_len": 256,
+          "p50_ms": 1507.52,
+          "p95_ms": 1555.98,
+          "mean_ms": 1512.02,
+          "std_ms": 39.11,
+          "sentences_per_sec": 0.66,
+          "tokens_per_sec": 169.8
+        },
+        "b1_s512": {
+          "batch_size": 1,
+          "seq_len": 512,
+          "p50_ms": 2858.87,
+          "p95_ms": 3079.95,
+          "mean_ms": 2899.74,
+          "std_ms": 117.92,
+          "sentences_per_sec": 0.35,
+          "tokens_per_sec": 179.1
+        },
+        "b8_s64": {
+          "batch_size": 8,
+          "seq_len": 64,
+          "p50_ms": 3106.05,
+          "p95_ms": 3184.61,
+          "mean_ms": 2996.4,
+          "std_ms": 222.37,
+          "sentences_per_sec": 2.58,
+          "tokens_per_sec": 164.8
+        },
+        "b8_s256": {
+          "batch_size": 8,
+          "seq_len": 256,
+          "p50_ms": 12009.59,
+          "p95_ms": 12024.21,
+          "mean_ms": 11905.67,
+          "std_ms": 152.47,
+          "sentences_per_sec": 0.67,
+          "tokens_per_sec": 170.5
+        }
+      }
+    },
+    {
+      "variant": "onnx_int8_cpu",
+      "label": "ONNX INT8 (CPU)",
+      "disk_size_mb": 2054.33,
+      "load_time_s": 3.529,
+      "rss_after_load_mb": 1010.6,
+      "peak_ram_mb": 1353.7,
+      "scenarios": {
+        "b1_s64": {
+          "batch_size": 1,
+          "seq_len": 64,
+          "p50_ms": 228.83,
+          "p95_ms": 242.13,
+          "mean_ms": 230.07,
+          "std_ms": 8.47,
+          "sentences_per_sec": 4.37,
+          "tokens_per_sec": 279.7
+        },
+        "b1_s256": {
+          "batch_size": 1,
+          "seq_len": 256,
+          "p50_ms": 907.31,
+          "p95_ms": 924.89,
+          "mean_ms": 893.98,
+          "std_ms": 40.03,
+          "sentences_per_sec": 1.1,
+          "tokens_per_sec": 282.2
+        },
+        "b1_s512": {
+          "batch_size": 1,
+          "seq_len": 512,
+          "p50_ms": 1945.28,
+          "p95_ms": 2055.87,
+          "mean_ms": 1979.98,
+          "std_ms": 50.23,
+          "sentences_per_sec": 0.51,
+          "tokens_per_sec": 263.2
+        },
+        "b8_s64": {
+          "batch_size": 8,
+          "seq_len": 64,
+          "p50_ms": 1687.71,
+          "p95_ms": 1730.11,
+          "mean_ms": 1680.13,
+          "std_ms": 53.82,
+          "sentences_per_sec": 4.74,
+          "tokens_per_sec": 303.4
+        },
+        "b8_s256": {
+          "batch_size": 8,
+          "seq_len": 256,
+          "p50_ms": 7330.12,
+          "p95_ms": 7439.57,
+          "mean_ms": 7314.96,
+          "std_ms": 93.23,
+          "sentences_per_sec": 1.09,
+          "tokens_per_sec": 279.4
+        }
+      }
+    },
+    {
+      "variant": "onnx_int8_full_cpu",
+      "label": "ONNX INT8-Full (CPU)",
+      "disk_size_mb": 1210.58,
+      "load_time_s": 3.604,
+      "rss_after_load_mb": 1010.4,
+      "peak_ram_mb": 1289.9,
+      "scenarios": {
+        "b1_s64": {
+          "batch_size": 1,
+          "seq_len": 64,
+          "p50_ms": 227.18,
+          "p95_ms": 234.26,
+          "mean_ms": 224.09,
+          "std_ms": 10.13,
+          "sentences_per_sec": 4.4,
+          "tokens_per_sec": 281.7
+        },
+        "b1_s256": {
+          "batch_size": 1,
+          "seq_len": 256,
+          "p50_ms": 931.82,
+          "p95_ms": 941.34,
+          "mean_ms": 918.52,
+          "std_ms": 25.42,
+          "sentences_per_sec": 1.07,
+          "tokens_per_sec": 274.7
+        },
+        "b1_s512": {
+          "batch_size": 1,
+          "seq_len": 512,
+          "p50_ms": 1933.69,
+          "p95_ms": 2038.95,
+          "mean_ms": 1951.53,
+          "std_ms": 58.64,
+          "sentences_per_sec": 0.52,
+          "tokens_per_sec": 264.8
+        },
+        "b8_s64": {
+          "batch_size": 8,
+          "seq_len": 64,
+          "p50_ms": 1772.87,
+          "p95_ms": 1810.02,
+          "mean_ms": 1766.74,
+          "std_ms": 31.75,
+          "sentences_per_sec": 4.51,
+          "tokens_per_sec": 288.8
+        },
+        "b8_s256": {
+          "batch_size": 8,
+          "seq_len": 256,
+          "p50_ms": 7269.82,
+          "p95_ms": 7438.79,
+          "mean_ms": 7305.55,
+          "std_ms": 88.59,
+          "sentences_per_sec": 1.1,
+          "tokens_per_sec": 281.7
+        }
+      }
+    },
+    {
+      "variant": "onnx_int4_cpu",
+      "label": "ONNX INT4 (CPU)",
+      "disk_size_mb": 643.4,
+      "load_time_s": 1.953,
+      "rss_after_load_mb": 627.9,
+      "peak_ram_mb": 924.1,
+      "scenarios": {
+        "b1_s64": {
+          "batch_size": 1,
+          "seq_len": 64,
+          "p50_ms": 379.73,
+          "p95_ms": 510.63,
+          "mean_ms": 413.92,
+          "std_ms": 63.38,
+          "sentences_per_sec": 2.63,
+          "tokens_per_sec": 168.5
+        },
+        "b1_s256": {
+          "batch_size": 1,
+          "seq_len": 256,
+          "p50_ms": 1487.85,
+          "p95_ms": 1808.45,
+          "mean_ms": 1560.81,
+          "std_ms": 162.57,
+          "sentences_per_sec": 0.67,
+          "tokens_per_sec": 172.1
+        },
+        "b1_s512": {
+          "batch_size": 1,
+          "seq_len": 512,
+          "p50_ms": 7727.15,
+          "p95_ms": 9617.93,
+          "mean_ms": 7886.86,
+          "std_ms": 1507.5,
+          "sentences_per_sec": 0.13,
+          "tokens_per_sec": 66.3
+        },
+        "b8_s64": {
+          "batch_size": 8,
+          "seq_len": 64,
+          "p50_ms": 6950.05,
+          "p95_ms": 7324.68,
+          "mean_ms": 6446.49,
+          "std_ms": 1052.16,
+          "sentences_per_sec": 1.15,
+          "tokens_per_sec": 73.7
+        },
+        "b8_s256": {
+          "batch_size": 8,
+          "seq_len": 256,
+          "p50_ms": 11763.32,
+          "p95_ms": 12032.09,
+          "mean_ms": 11796.2,
+          "std_ms": 176.74,
+          "sentences_per_sec": 0.68,
+          "tokens_per_sec": 174.1
+        }
+      }
+    }
+  ]
+}

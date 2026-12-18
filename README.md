@@ -127,6 +127,9 @@ python scripts/calibrate_embeddings.py --base-model ./Bilge-embedding-1B-base --
 
 # 5. Tüm sürümleri doğrulama ve sonuclar/benchmark_results.json üretme
 python scripts/benchmark_optimized.py --base-model ./Bilge-embedding-1B-base --output-dir ./outputs/Bilge-embedding-1B-onnx --results-json ./sonuclar/benchmark_results.json
+
+# 6. Aynı CPU donanımında izole süreçlerle p50/p95 gecikme, throughput ve Tepe RAM ölçümü
+python scripts/benchmark_cpu.py --base-model ./Bilge-embedding-1B-base --output-dir ./outputs/Bilge-embedding-1B-onnx
 ```
 
 ---
@@ -168,6 +171,20 @@ Ayrıntılı ham çıktılar [`sonuclar/benchmark_results.json`](sonuclar/benchm
 | `model_int8.onnx` | `MatMul` (8-bit) | `2054.33 MB` | `2.36x` | `0.987251` | `[0, 2]` |
 | **`model_int8_full.onnx`** | **`MatMul` + `Gather` (8-bit)** | **`1210.58 MB`** | **`4.00x`** | **`0.986655`** | `[0, 2]` |
 | **`model_int4.onnx`** | **`MatMul` + `Gather` (4-bit, `block_size=128`)** | **`643.40 MB`** | **`7.52x`** | **`0.982527`** | `[0, 2]` |
+
+### 5. Adil CPU Performans Ölçümü (Aynı Donanım — `AMD Ryzen 7 6800H`, 8 Thread)
+
+Tüm 5 sürüm birbirinden **izole alt süreçlerde** (`warmup=2`, `runs=5`) ölçülmüştür. Ham veriler [`sonuclar/cpu_performance.json`](sonuclar/cpu_performance.json) dosyasındadır.
+
+| Sürüm (CPU — 8 Thread) | Disk Boyutu | Yükleme | Tepe RAM (Peak RSS) | `b=1, 64 tok` p50 / p95 | `b=1, 256 tok` p50 / p95 | `b=8, 256 tok` p50 (`tok/s`) |
+|---|---:|---:|---:|---:|---:|---:|
+| **PyTorch FP32 (CPU)** | `2418.64 MB` | `4.98s` | `7261.8 MB` | `1096.5 / 1125.2 ms` | `1699.8 / 1795.1 ms` | `13999.2 ms` (`146 tok/s`) |
+| **ONNX FP32 (CPU)** | `4837.95 MB` | `14.81s` | `4064.6 MB` | `392.7 / 405.2 ms` | `1507.5 / 1556.0 ms` | `12009.6 ms` (`171 tok/s`) |
+| **ONNX INT8 (CPU)** | `2054.33 MB` | `3.53s` | `1353.7 MB` | `228.8 / 242.1 ms` | **`907.3 / 924.9 ms`** | `7330.1 ms` (`279 tok/s`) |
+| **ONNX INT8-Full (CPU)** | `1210.58 MB` | `3.60s` | `1289.9 MB` | **`227.2 / 234.3 ms`** | `931.8 / 941.3 ms` | **`7269.8 ms` (`282 tok/s`)** |
+| **ONNX INT4 (CPU)** | **`643.40 MB`** | **`1.95s`** | **`924.1 MB`** | `379.7 / 510.6 ms` | `1487.9 / 1808.5 ms` | `11763.3 ms` (`174 tok/s`) |
+
+> **Önemli Sistem Bulgusu:** x86 CPU (AVX2) üzerinde embedding çıkarımı çoklu token işlediği için işlem ağırlıklıdır (*compute-bound*). Bu nedenle **`ONNX INT8-Full`** hız–bellek dengesinde en iyi sonuçları verirken (PyTorch CPU'ya göre **5.63x daha az RAM**, kısa sorguda **4.83x daha düşük gecikme**), **`ONNX INT4`** 4-bit paket açma (*dequantize*) maliyeti nedeniyle hızda INT8'in gerisinde kalmakta ancak **`924 MB` Tepe RAM** (**7.86x** tasarruf) ile en düşük bellek/disk ayak izini sunmaktadır.
 
 ---
 
