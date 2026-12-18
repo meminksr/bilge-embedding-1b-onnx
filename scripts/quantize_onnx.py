@@ -83,12 +83,15 @@ def main() -> None:
 
     print("Verifying INT8 ONNX model inference via ONNX Runtime...")
     sess = ort.InferenceSession(str(int8_path), providers=["CPUExecutionProvider"])
-    ids = np.random.randint(3, 1000, size=(2, 16), dtype=np.int64)
+    rng = np.random.default_rng(42)
+    ids = rng.integers(3, 1000, size=(2, 16), dtype=np.int64)
     mask = np.array([[1] * 16, [1] * 10 + [0] * 6], dtype=np.int64)
     sent_emb, _ = sess.run(["sentence_embedding", "last_hidden_state"], {"input_ids": ids, "attention_mask": mask})
     norms = np.linalg.norm(sent_emb, axis=1)
-    assert sent_emb.shape == (2, 2048), f"Unexpected shape: {sent_emb.shape}"
-    assert np.allclose(norms, 1.0, atol=1e-4), f"Norms not unit length: {norms}"
+    if sent_emb.shape != (2, 2048):
+        raise RuntimeError(f"Unexpected shape: {sent_emb.shape}")
+    if not np.allclose(norms, 1.0, atol=1e-4):
+        raise RuntimeError(f"Norms not unit length: {norms}")
     print(f"INT8 verification passed: shape={sent_emb.shape}, norms={np.round(norms, 5).tolist()}")
     print(f"ONNX INT8 quantization finished in {time.perf_counter() - t_start:.1f}s")
 

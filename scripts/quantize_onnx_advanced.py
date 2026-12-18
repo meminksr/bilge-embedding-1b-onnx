@@ -216,9 +216,11 @@ def run_sanity_check(out_dir: Path, stems: list[str]) -> None:
         elapsed = time.perf_counter() - t0
         cur_all = np.vstack([q, d])
 
-        assert not np.isnan(cur_all).any() and not np.isinf(cur_all).any(), f"[{stem}] NaN/Inf detected!"
+        if np.isnan(cur_all).any() or np.isinf(cur_all).any():
+            raise RuntimeError(f"[{stem}] NaN/Inf detected!")
         norms = np.linalg.norm(cur_all, axis=1)
-        assert np.allclose(norms, 1.0, atol=1e-4), f"[{stem}] Non-unit norms: {norms}"
+        if not np.allclose(norms, 1.0, atol=1e-4):
+            raise RuntimeError(f"[{stem}] Non-unit norms: {norms}")
 
         cos_vs_fp32 = float(np.sum(ref_all * cur_all, axis=1).mean())
         sim = emb.cosine_similarity(q, d)

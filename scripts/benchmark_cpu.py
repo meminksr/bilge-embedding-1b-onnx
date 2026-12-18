@@ -41,7 +41,7 @@ def get_cpu_name() -> str:
                 name, _ = winreg.QueryValueEx(key, "ProcessorNameString")
                 if name:
                     return str(name).strip()
-        except Exception:
+        except (ImportError, OSError):
             pass
     return platform.processor() or platform.machine()
 
@@ -56,10 +56,11 @@ def get_current_rss_mb() -> float:
     return float(psutil.Process(os.getpid()).memory_info().rss / (1024 ** 2))
 
 
-def build_exact_token_batch(tokenizer_path: Path, batch_size: int, seq_len: int) -> tuple[np.ndarray, np.ndarray]:
-    from tokenizers import Tokenizer
-
-    tok = Tokenizer.from_file(str(tokenizer_path))
+def build_exact_token_batch(
+    tok: object,
+    batch_size: int,
+    seq_len: int,
+) -> tuple[np.ndarray, np.ndarray]:
     repeated = SAMPLE_TURKISH_TEXT * 20
     ids = tok.encode(repeated).ids
     if len(ids) < seq_len:
@@ -159,8 +160,12 @@ def run_worker(
             )
             return emb
 
+    from tokenizers import Tokenizer
+
+    tok = Tokenizer.from_file(str(tokenizer_path))
+
     for batch_size, seq_len in SCENARIOS:
-        ids_np, mask_np = build_exact_token_batch(tokenizer_path, batch_size, seq_len)
+        ids_np, mask_np = build_exact_token_batch(tok, batch_size, seq_len)
 
         for _ in range(warmup):
             _ = forward_fn(ids_np, mask_np)
@@ -170,7 +175,8 @@ def run_worker(
             t0 = time.perf_counter()
             out = forward_fn(ids_np, mask_np)
             dt_ms = (time.perf_counter() - t0) * 1000.0
-            assert out.shape == (batch_size, 2048), f"Unexpected shape: {out.shape}"
+            if out.shape != (batch_size, 2048):
+                raise RuntimeError(f"Unexpected embedding shape: {out.shape}")
             times_ms.append(dt_ms)
 
         p50 = float(np.percentile(times_ms, 50))

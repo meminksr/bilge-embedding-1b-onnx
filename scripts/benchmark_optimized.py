@@ -123,7 +123,7 @@ def evaluate_sts_cls_clu(sim_sts_pos: list[float], sim_sts_neg: list[float], cls
     }
 
 
-def run_pytorch_baseline() -> dict:
+def run_pytorch_baseline(base_model_dir: Path) -> dict:
     use_cuda = torch.cuda.is_available()
     model_kwargs = {"dtype": torch.bfloat16, "local_files_only": True} if use_cuda else {"local_files_only": True}
     if use_cuda:
@@ -131,7 +131,7 @@ def run_pytorch_baseline() -> dict:
 
     t_load = time.perf_counter()
     model = SentenceTransformer(
-        str(ROOT_DIR),
+        str(base_model_dir),
         trust_remote_code=True,
         model_kwargs=model_kwargs,
         processor_kwargs={"local_files_only": True},
@@ -184,7 +184,7 @@ def run_pytorch_baseline() -> dict:
     return {
         "metrics": {
             "backend": "PyTorch BF16 (CUDA)" if use_cuda else "PyTorch FP32 (CPU)",
-            "disk_size_mb": round(file_size_mb(ROOT_DIR / "model.safetensors"), 2),
+            "disk_size_mb": round(file_size_mb(base_model_dir / "model.safetensors"), 2),
             "load_time_s": round(load_s, 3),
             "retrieval_encode_s": round(encode_s, 3),
             "peak_vram_mb": round(peak_vram_mb, 1),
@@ -203,9 +203,9 @@ def run_pytorch_baseline() -> dict:
     }
 
 
-def run_onnx_variant(name: str, model_file: str, stem: str, ref_arrays: dict) -> dict:
+def run_onnx_variant(name: str, model_file: str, stem: str, ref_arrays: dict, out_dir: Path) -> dict:
     t_load = time.perf_counter()
-    embedder = BilgeOnnxEmbedder(OUT_DIR, model_file=model_file, providers=["CPUExecutionProvider"])
+    embedder = BilgeOnnxEmbedder(out_dir, model_file=model_file, providers=["CPUExecutionProvider"])
     load_s = time.perf_counter() - t_load
 
     _ = embedder.encode_query(["ısınma sorgusu"])
@@ -245,7 +245,7 @@ def run_onnx_variant(name: str, model_file: str, stem: str, ref_arrays: dict) ->
 
     metrics = {
         "backend": name,
-        "disk_size_mb": round(onnx_bundle_size_mb(OUT_DIR / "onnx", stem), 2),
+        "disk_size_mb": round(onnx_bundle_size_mb(out_dir / "onnx", stem), 2),
         "load_time_s": round(load_s, 3),
         "retrieval_encode_s": round(encode_s, 3),
         "cosine_fidelity_vs_pytorch": round(cosine_fidelity, 6),
@@ -337,28 +337,27 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--results-json",
         type=Path,
-        default=ROOT_DIR / "sonuclar" / "benchmark_results.json",
-        help="Path to save the benchmark JSON report.",
+        default=None,
+        help="Optional custom path to save benchmark JSON report.",
     )
     return parser.parse_args()
 
 
 def main() -> None:
-    global ROOT_DIR, OUT_DIR
     args = parse_args()
-    ROOT_DIR = args.base_model.resolve()
-    OUT_DIR = args.output_dir.resolve()
+    base_model_dir = args.base_model.resolve()
+    out_dir = args.output_dir.resolve()
 
     print("=== 1/4 Running PyTorch BF16 Baseline ===")
-    pt_res = run_pytorch_baseline()
+    pt_res = run_pytorch_baseline(base_model_dir)
     print(json.dumps(pt_res["metrics"], indent=2, ensure_ascii=False))
 
     print("\n=== 2/4 Running ONNX FP32 (CPU) ===")
-    onnx_fp32_res = run_onnx_variant("ONNX FP32 (CPU)", "onnx/model.onnx", "model", pt_res["arrays"])
+    onnx_fp32_res = run_onnx_variant("ONNX FP32 (CPU)", "onnx/model.onnx", "model", pt_res["arrays"], out_dir)
     print(json.dumps(onnx_fp32_res["metrics"], indent=2, ensure_ascii=False))
 
     print("\n=== 3/4 Running ONNX INT8 (CPU) ===")
-    onnx_int8_res = run_onnx_variant("ONNX INT8 (CPU)", "onnx/model_int8.onnx", "model_int8", pt_res["arrays"])
+    onnx_int8_res = run_onnx_variant("ONNX INT8 (CPU)", "onnx/model_int8.onnx", "model_int8", pt_res["arrays"], out_dir)
     speedup = onnx_fp32_res["metrics"]["retrieval_encode_s"] / max(onnx_int8_res["metrics"]["retrieval_encode_s"], 1e-6)
     onnx_int8_res["metrics"]["speedup_vs_onnx_fp32"] = round(speedup, 2)
     print(json.dumps(onnx_int8_res["metrics"], indent=2, ensure_ascii=False))
@@ -367,7 +366,7 @@ def main() -> None:
     emb_quant = evaluate_embedding_quantization(
         onnx_int8_res["arrays"]["mini_q"],
         onnx_int8_res["arrays"]["mini_d"],
-        out_dir=OUT_DIR,
+        out_dir=out_dir,
     )
     print(json.dumps(emb_quant, indent=2, ensure_ascii=False))
 
@@ -377,7 +376,7 @@ def main() -> None:
         "onnx_int8": onnx_int8_res["metrics"],
         "embedding_quantization": emb_quant,
     }
-    out_json = args.results_json.resolve()
+    out_json = (args.results_json or (out_dir / "benchmarks" / "benchmark_results.json")).resolve()
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"\nSaved full benchmark results to {out_json}")

@@ -66,6 +66,12 @@ class BilgeOnnxEmbedder:
         if providers is None:
             providers = ["CPUExecutionProvider"]
         self.session = ort.InferenceSession(str(self.model_path), providers=providers)
+        out_shape = self.session.get_outputs()[0].shape
+        self.embedding_dim: int = (
+            int(out_shape[-1])
+            if out_shape and isinstance(out_shape[-1], int) and out_shape[-1] > 0
+            else 2048
+        )
 
     def _resolve_prompt(self, prompt_name: str | None, prompt: str | None) -> str:
         if prompt is not None:
@@ -155,7 +161,7 @@ class BilgeOnnxEmbedder:
         effective_ranges = ranges if ranges is not None else self.calibration_ranges
         if not text_list:
             return self.quantize_embeddings(
-                np.empty((0, 2048), dtype=np.float32),
+                np.empty((0, self.embedding_dim), dtype=np.float32),
                 precision=precision,
                 ranges=effective_ranges,
             )

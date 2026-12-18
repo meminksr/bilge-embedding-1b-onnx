@@ -64,13 +64,14 @@ def copy_metadata_files(root_dir: Path, out_dir: Path) -> None:
 def verify_onnx_dynamic_shapes(onnx_path: Path) -> None:
     """Verifies dynamic batch/sequence axes and unit L2 norms via ONNX Runtime."""
     sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+    rng = np.random.default_rng(42)
     test_cases = [
         (
             np.array([[0, 12, 45, 78, 99, 102, 200, 300, 400, 500, 1]], dtype=np.int64),
             np.ones((1, 11), dtype=np.int64),
         ),
         (
-            np.random.randint(3, 1000, size=(3, 24), dtype=np.int64),
+            rng.integers(3, 1000, size=(3, 24), dtype=np.int64),
             np.array(
                 [
                     [1] * 24,
@@ -87,11 +88,12 @@ def verify_onnx_dynamic_shapes(onnx_path: Path) -> None:
             {"input_ids": ids, "attention_mask": mask},
         )
         norms = np.linalg.norm(sent_emb, axis=1)
-        assert sent_emb.shape == (ids.shape[0], 2048), f"Unexpected shape: {sent_emb.shape}"
-        assert last_hidden.shape == (ids.shape[0], ids.shape[1], 2048), (
-            f"Unexpected hidden shape: {last_hidden.shape}"
-        )
-        assert np.allclose(norms, 1.0, atol=1e-4), f"Norms not unit length: {norms}"
+        if sent_emb.shape != (ids.shape[0], 2048):
+            raise RuntimeError(f"Unexpected shape: {sent_emb.shape}")
+        if last_hidden.shape != (ids.shape[0], ids.shape[1], 2048):
+            raise RuntimeError(f"Unexpected hidden shape: {last_hidden.shape}")
+        if not np.allclose(norms, 1.0, atol=1e-4):
+            raise RuntimeError(f"Norms not unit length: {norms}")
         print(
             f"Dynamic shape check #{idx}: input={ids.shape} -> "
             f"sentence_embedding={sent_emb.shape}, norms={np.round(norms, 5).tolist()}"
