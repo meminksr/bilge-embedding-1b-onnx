@@ -130,6 +130,10 @@ python scripts/benchmark_optimized.py --base-model ./Bilge-embedding-1B-base --o
 
 # 6. Aynı CPU donanımında izole süreçlerle p50/p95 gecikme, throughput ve Tepe RAM ölçümü
 python scripts/benchmark_cpu.py --base-model ./Bilge-embedding-1B-base --output-dir ./outputs/Bilge-embedding-1B-onnx
+
+# 7. Standart TR-MTEB doğruluk testleri (STSb-TR Spearman ve TQuAD Retrieval)
+python scripts/eval_stsb_tr.py --base-model ./Bilge-embedding-1B-base --output-dir ./outputs/Bilge-embedding-1B-onnx
+python scripts/eval_retrieval_tr.py --dataset tquad --base-model ./Bilge-embedding-1B-base --output-dir ./outputs/Bilge-embedding-1B-onnx
 ```
 
 ---
@@ -185,6 +189,32 @@ Tüm 5 sürüm birbirinden **izole alt süreçlerde** (`warmup=2`, `runs=5`) öl
 | **ONNX INT4 (CPU)** | **`643.40 MB`** | **`1.95s`** | **`924.1 MB`** | `379.7 / 510.6 ms` | `1487.9 / 1808.5 ms` | `11763.3 ms` (`174 tok/s`) |
 
 > **Önemli Sistem Bulgusu:** x86 CPU (AVX2) üzerinde embedding çıkarımı çoklu token işlediği için işlem ağırlıklıdır (*compute-bound*). Bu nedenle **`ONNX INT8-Full`** hız–bellek dengesinde en iyi sonuçları verirken (PyTorch CPU'ya göre **5.63x daha az RAM**, kısa sorguda **4.83x daha düşük gecikme**), **`ONNX INT4`** 4-bit paket açma (*dequantize*) maliyeti nedeniyle hızda INT8'in gerisinde kalmakta ancak **`924 MB` Tepe RAM** (**7.86x** tasarruf) ile en düşük bellek/disk ayak izini sunmaktadır.
+
+### 6. Standart Türkçe Benchmark Sonuçları (TR-MTEB: `STSb-TR` & `TQuAD`)
+
+Tüm 5 Bilge sürümü, standart **TR-MTEB** veri setlerinin tam test bölümleri üzerinde ölçülmüştür. Ham veriler [`sonuclar/stsb_tr_results.json`](sonuclar/stsb_tr_results.json) ve [`sonuclar/retrieval_tquad_results.json`](sonuclar/retrieval_tquad_results.json) dosyalarındadır.
+
+#### `trmteb/stsb-tr` (1.379 Çift — Standart Spearman × 100)
+
+| Sürüm | Süre | FP32 Vektör | INT8 Vektör (4x) | Binary Vektör (32x) |
+|---|---:|---:|---:|---:|
+| **PyTorch BF16 (GPU)** | `25.7s` | `84.05` | `85.02` | `84.36` |
+| **ONNX FP32 (CPU)** | `522.7s` | `84.06` | `85.03` | `84.37` |
+| **ONNX INT8 (CPU)** | `264.2s` | `83.52` | `84.52` | `83.83` |
+| **ONNX INT8-Full (CPU)** | **`229.1s`** *(2.28x hızlı)* | `83.54` | `84.54` | `83.96` |
+| **ONNX INT4 (CPU, 643 MB)** | `462.6s` | **`84.07`** | `84.83` | `84.33` |
+
+#### `trmteb/tquad` (892 Sorgu / 275 Doküman — Standart Retrieval)
+
+| Sürüm | Süre | nDCG@10 | MRR@10 | Recall@10 | INT8 Vektör nDCG@10 | Binary Vektör nDCG@10 |
+|---|---:|---:|---:|---:|---:|---:|
+| **PyTorch BF16 (GPU)** | `25.6s` | `85.81` | `82.16` | `97.20` | `87.21` | `85.99` |
+| **ONNX FP32 (CPU)** | `940.0s` | `85.81` | `82.16` | `97.20` | `87.27` | `86.00` |
+| **ONNX INT8 (CPU)** | `451.9s` | `85.57` | `81.80` | `97.42` | `87.21` | `85.70` |
+| **ONNX INT8-Full (CPU)** | **`448.4s`** *(2.10x hızlı)* | **`85.78`** | `81.97` | **`97.76`** | `86.96` | `85.59` |
+| **ONNX INT4 (CPU, 643 MB)** | `872.5s` | **`85.78`** | **`82.13`** | `97.20` | **`87.26`** | `85.53` |
+
+> **Önemli Doğruluk Bulguları:** (1) `ONNX FP32` dönüşümü `TQuAD`'da `85.81/82.16/97.20` ile tamamen kayıpsızdır. (2) Gömme tablosunun 8-bit nicelenmesi (`INT8-Full`, `1210 MB`) eski `INT8` sürümünü (`2054 MB`) hem hızda hem doğrulukta geçmiştir. (3) Blok bazlı `ONNX INT4` (`643 MB`, 7.52x sıkıştırma) `STSb-TR`'de `84.07`, `TQuAD`'da `85.78` nDCG@10 ile sıfıra yakın doğruluk kaybı vermiştir. *(Not: Temel modelin ön-eğitim/karşılaştırmalı eğitim verisinin bu çeviri setleriyle olası örtüşme/sızıntı durumu harici olarak doğrulanmamıştır.)*
 
 ---
 

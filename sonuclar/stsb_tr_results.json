@@ -1,0 +1,138 @@
+{
+  "dataset": "trmteb/stsb-tr",
+  "split": "test",
+  "num_pairs": 1379,
+  "unique_sentences": 2510,
+  "results": [
+    {
+      "variant": "pytorch_bf16_gpu",
+      "label": "Bilge-1B PyTorch BF16 (GPU)",
+      "num_pairs": 1379,
+      "elapsed_s": 25.67,
+      "float32": {
+        "spearman": 0.840515,
+        "spearman_pct": 84.05,
+        "pearson": 0.827086,
+        "pearson_pct": 82.71
+      },
+      "vector_quantization": {
+        "int8": {
+          "spearman": 0.85017,
+          "spearman_pct": 85.02,
+          "pearson": 0.847293,
+          "pearson_pct": 84.73
+        },
+        "ubinary": {
+          "spearman": 0.843608,
+          "spearman_pct": 84.36,
+          "pearson": 0.833923,
+          "pearson_pct": 83.39
+        }
+      }
+    },
+    {
+      "variant": "onnx_fp32",
+      "label": "Bilge-1B ONNX FP32 (CPU)",
+      "num_pairs": 1379,
+      "elapsed_s": 522.72,
+      "float32": {
+        "spearman": 0.840639,
+        "spearman_pct": 84.06,
+        "pearson": 0.827139,
+        "pearson_pct": 82.71
+      },
+      "vector_quantization": {
+        "int8": {
+          "spearman": 0.850271,
+          "spearman_pct": 85.03,
+          "pearson": 0.847305,
+          "pearson_pct": 84.73
+        },
+        "ubinary": {
+          "spearman": 0.843672,
+          "spearman_pct": 84.37,
+          "pearson": 0.833879,
+          "pearson_pct": 83.39
+        }
+      }
+    },
+    {
+      "variant": "onnx_int8",
+      "label": "Bilge-1B ONNX INT8 (CPU)",
+      "num_pairs": 1379,
+      "elapsed_s": 264.16,
+      "float32": {
+        "spearman": 0.835203,
+        "spearman_pct": 83.52,
+        "pearson": 0.824136,
+        "pearson_pct": 82.41
+      },
+      "vector_quantization": {
+        "int8": {
+          "spearman": 0.845177,
+          "spearman_pct": 84.52,
+          "pearson": 0.843526,
+          "pearson_pct": 84.35
+        },
+        "ubinary": {
+          "spearman": 0.838299,
+          "spearman_pct": 83.83,
+          "pearson": 0.829576,
+          "pearson_pct": 82.96
+        }
+      }
+    },
+    {
+      "variant": "onnx_int8_full",
+      "label": "Bilge-1B ONNX INT8-Full (CPU)",
+      "num_pairs": 1379,
+      "elapsed_s": 229.05,
+      "float32": {
+        "spearman": 0.835445,
+        "spearman_pct": 83.54,
+        "pearson": 0.823534,
+        "pearson_pct": 82.35
+      },
+      "vector_quantization": {
+        "int8": {
+          "spearman": 0.845414,
+          "spearman_pct": 84.54,
+          "pearson": 0.8427,
+          "pearson_pct": 84.27
+        },
+        "ubinary": {
+          "spearman": 0.839647,
+          "spearman_pct": 83.96,
+          "pearson": 0.829669,
+          "pearson_pct": 82.97
+        }
+      }
+    },
+    {
+      "variant": "onnx_int4",
+      "label": "Bilge-1B ONNX INT4 (CPU)",
+      "num_pairs": 1379,
+      "elapsed_s": 462.61,
+      "float32": {
+        "spearman": 0.840671,
+        "spearman_pct": 84.07,
+        "pearson": 0.8273,
+        "pearson_pct": 82.73
+      },
+      "vector_quantization": {
+        "int8": {
+          "spearman": 0.848303,
+          "spearman_pct": 84.83,
+          "pearson": 0.845161,
+          "pearson_pct": 84.52
+        },
+        "ubinary": {
+          "spearman": 0.843273,
+          "spearman_pct": 84.33,
+          "pearson": 0.833454,
+          "pearson_pct": 83.35
+        }
+      }
+    }
+  ]
+}

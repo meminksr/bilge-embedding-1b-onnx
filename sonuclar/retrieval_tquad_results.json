@@ -1,0 +1,148 @@
+{
+  "dataset": "trmteb/tquad",
+  "split": "test",
+  "num_queries": 892,
+  "num_corpus": 275,
+  "results": [
+    {
+      "variant": "pytorch_bf16_gpu",
+      "label": "Bilge-1B PyTorch BF16 (GPU)",
+      "elapsed_s": 25.63,
+      "float32": {
+        "ndcg_at_10": 85.81,
+        "mrr_at_10": 82.16,
+        "recall_at_1": 74.33,
+        "recall_at_10": 97.2,
+        "recall_at_100": 100.0
+      },
+      "vector_quantization": {
+        "int8": {
+          "ndcg_at_10": 87.21,
+          "mrr_at_10": 83.6,
+          "recall_at_1": 76.12,
+          "recall_at_10": 98.43,
+          "recall_at_100": 100.0
+        },
+        "ubinary": {
+          "ndcg_at_10": 85.99,
+          "mrr_at_10": 82.34,
+          "recall_at_1": 74.55,
+          "recall_at_10": 97.42,
+          "recall_at_100": 100.0
+        }
+      }
+    },
+    {
+      "variant": "onnx_fp32",
+      "label": "Bilge-1B ONNX FP32 (CPU)",
+      "elapsed_s": 939.95,
+      "float32": {
+        "ndcg_at_10": 85.81,
+        "mrr_at_10": 82.16,
+        "recall_at_1": 74.33,
+        "recall_at_10": 97.2,
+        "recall_at_100": 100.0
+      },
+      "vector_quantization": {
+        "int8": {
+          "ndcg_at_10": 87.27,
+          "mrr_at_10": 83.68,
+          "recall_at_1": 76.23,
+          "recall_at_10": 98.43,
+          "recall_at_100": 100.0
+        },
+        "ubinary": {
+          "ndcg_at_10": 86.0,
+          "mrr_at_10": 82.28,
+          "recall_at_1": 74.44,
+          "recall_at_10": 97.65,
+          "recall_at_100": 100.0
+        }
+      }
+    },
+    {
+      "variant": "onnx_int8",
+      "label": "Bilge-1B ONNX INT8 (CPU)",
+      "elapsed_s": 451.95,
+      "float32": {
+        "ndcg_at_10": 85.57,
+        "mrr_at_10": 81.8,
+        "recall_at_1": 73.99,
+        "recall_at_10": 97.42,
+        "recall_at_100": 100.0
+      },
+      "vector_quantization": {
+        "int8": {
+          "ndcg_at_10": 87.21,
+          "mrr_at_10": 83.56,
+          "recall_at_1": 76.01,
+          "recall_at_10": 98.54,
+          "recall_at_100": 100.0
+        },
+        "ubinary": {
+          "ndcg_at_10": 85.7,
+          "mrr_at_10": 82.03,
+          "recall_at_1": 74.22,
+          "recall_at_10": 97.2,
+          "recall_at_100": 100.0
+        }
+      }
+    },
+    {
+      "variant": "onnx_int8_full",
+      "label": "Bilge-1B ONNX INT8-Full (CPU)",
+      "elapsed_s": 448.38,
+      "float32": {
+        "ndcg_at_10": 85.78,
+        "mrr_at_10": 81.97,
+        "recall_at_1": 74.1,
+        "recall_at_10": 97.76,
+        "recall_at_100": 100.0
+      },
+      "vector_quantization": {
+        "int8": {
+          "ndcg_at_10": 86.96,
+          "mrr_at_10": 83.25,
+          "recall_at_1": 75.34,
+          "recall_at_10": 98.43,
+          "recall_at_100": 100.0
+        },
+        "ubinary": {
+          "ndcg_at_10": 85.59,
+          "mrr_at_10": 81.95,
+          "recall_at_1": 74.22,
+          "recall_at_10": 96.97,
+          "recall_at_100": 100.0
+        }
+      }
+    },
+    {
+      "variant": "onnx_int4",
+      "label": "Bilge-1B ONNX INT4 (CPU)",
+      "elapsed_s": 872.49,
+      "float32": {
+        "ndcg_at_10": 85.78,
+        "mrr_at_10": 82.13,
+        "recall_at_1": 74.44,
+        "recall_at_10": 97.2,
+        "recall_at_100": 100.0
+      },
+      "vector_quantization": {
+        "int8": {
+          "ndcg_at_10": 87.26,
+          "mrr_at_10": 83.68,
+          "recall_at_1": 76.23,
+          "recall_at_10": 98.43,
+          "recall_at_100": 100.0
+        },
+        "ubinary": {
+          "ndcg_at_10": 85.53,
+          "mrr_at_10": 81.81,
+          "recall_at_1": 73.88,
+          "recall_at_10": 97.2,
+          "recall_at_100": 100.0
+        }
+      }
+    }
+  ]
+}
