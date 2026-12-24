@@ -1,0 +1,143 @@
+{
+  "metadata": {
+    "cpu_name": "AMD Ryzen 7 6800H with Radeon Graphics",
+    "physical_cores": 8,
+    "logical_cores": 16,
+    "total_ram_gb": 15.26,
+    "os": "Windows 11",
+    "python": "3.14.0",
+    "torch": "2.11.0+cu128",
+    "threads_used": 8,
+    "warmup_runs": 2,
+    "timed_runs": 5,
+    "bilge_turkish_8sent_total_tokens": 140
+  },
+  "results": [
+    {
+      "variant": "multilingual-e5-large",
+      "label": "multilingual-e5-large (PyTorch FP32 CPU)",
+      "params_m": 560,
+      "embedding_dim": 1024,
+      "disk_size_mb": 2135.86,
+      "load_time_s": 1.306,
+      "rss_after_load_mb": 924.7,
+      "peak_ram_mb": 2300.0,
+      "turkish_8sent_total_tokens": 199,
+      "scenarios": {
+        "b1_s64": {
+          "batch_size": 1,
+          "seq_len": 64,
+          "p50_ms": 286.12,
+          "p95_ms": 307.75,
+          "mean_ms": 289.73,
+          "std_ms": 12.07,
+          "sentences_per_sec": 3.49,
+          "tokens_per_sec": 223.7
+        },
+        "b1_s256": {
+          "batch_size": 1,
+          "seq_len": 256,
+          "p50_ms": 524.45,
+          "p95_ms": 559.06,
+          "mean_ms": 533.87,
+          "std_ms": 18.65,
+          "sentences_per_sec": 1.91,
+          "tokens_per_sec": 488.1
+        },
+        "b1_s512": {
+          "batch_size": 1,
+          "seq_len": 512,
+          "p50_ms": 1080.5,
+          "p95_ms": 1162.79,
+          "mean_ms": 1088.94,
+          "std_ms": 50.53,
+          "sentences_per_sec": 0.93,
+          "tokens_per_sec": 473.9
+        },
+        "b8_s64": {
+          "batch_size": 8,
+          "seq_len": 64,
+          "p50_ms": 1055.34,
+          "p95_ms": 1282.02,
+          "mean_ms": 1112.09,
+          "std_ms": 116.03,
+          "sentences_per_sec": 7.58,
+          "tokens_per_sec": 485.1
+        },
+        "b8_s256": {
+          "batch_size": 8,
+          "seq_len": 256,
+          "p50_ms": 3747.58,
+          "p95_ms": 4374.88,
+          "mean_ms": 3947.35,
+          "std_ms": 301.69,
+          "sentences_per_sec": 2.13,
+          "tokens_per_sec": 546.5
+        }
+      }
+    },
+    {
+      "variant": "bge-m3",
+      "label": "BAAI/bge-m3 (PyTorch FP32 CPU)",
+      "params_m": 568,
+      "embedding_dim": 1024,
+      "disk_size_mb": 2165.93,
+      "load_time_s": 0.987,
+      "rss_after_load_mb": 923.7,
+      "peak_ram_mb": 2254.6,
+      "turkish_8sent_total_tokens": 199,
+      "scenarios": {
+        "b1_s64": {
+          "batch_size": 1,
+          "seq_len": 64,
+          "p50_ms": 225.53,
+          "p95_ms": 242.63,
+          "mean_ms": 227.82,
+          "std_ms": 10.9,
+          "sentences_per_sec": 4.43,
+          "tokens_per_sec": 283.8
+        },
+        "b1_s256": {
+          "batch_size": 1,
+          "seq_len": 256,
+          "p50_ms": 521.7,
+          "p95_ms": 556.42,
+          "mean_ms": 523.71,
+          "std_ms": 22.29,
+          "sentences_per_sec": 1.92,
+          "tokens_per_sec": 490.7
+        },
+        "b1_s512": {
+          "batch_size": 1,
+          "seq_len": 512,
+          "p50_ms": 998.36,
+          "p95_ms": 1047.52,
+          "mean_ms": 1010.81,
+          "std_ms": 27.99,
+          "sentences_per_sec": 1.0,
+          "tokens_per_sec": 512.8
+        },
+        "b8_s64": {
+          "batch_size": 8,
+          "seq_len": 64,
+          "p50_ms": 953.32,
+          "p95_ms": 966.72,
+          "mean_ms": 943.33,
+          "std_ms": 20.79,
+          "sentences_per_sec": 8.39,
+          "tokens_per_sec": 537.1
+        },
+        "b8_s256": {
+          "batch_size": 8,
+          "seq_len": 256,
+          "p50_ms": 3919.33,
+          "p95_ms": 4173.49,
+          "mean_ms": 3940.11,
+          "std_ms": 164.69,
+          "sentences_per_sec": 2.04,
+          "tokens_per_sec": 522.5
+        }
+      }
+    }
+  ]
+}

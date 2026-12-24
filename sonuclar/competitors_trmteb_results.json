@@ -1,0 +1,192 @@
+{
+  "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "datasets": [
+    "trmteb/stsb-tr",
+    "trmteb/tquad",
+    "trmteb/squad-tr",
+    "trmteb/scifact-tr",
+    "trmteb/nfcorpus-tr"
+  ],
+  "results": [
+    {
+      "key": "bilge-1b",
+      "name": "BILGEM-AI/Bilge-embedding-1B",
+      "params_m": 1268,
+      "embedding_dim": 2048,
+      "dtype": "bfloat16",
+      "prompt_style": "bilge_instruction",
+      "load_time_s": 4.82,
+      "peak_vram_mb": 7548.4,
+      "stsb_tr": {
+        "spearman": 0.840568,
+        "spearman_pct": 84.06,
+        "pearson": 0.827038,
+        "pearson_pct": 82.7,
+        "elapsed_s": 10.84
+      },
+      "retrieval": {
+        "tquad": {
+          "ndcg_at_10": 85.81,
+          "mrr_at_10": 82.16,
+          "recall_at_1": 74.33,
+          "recall_at_10": 97.2,
+          "recall_at_100": 100.0,
+          "num_queries": 892,
+          "num_corpus": 275,
+          "elapsed_s": 9.33
+        },
+        "squad-tr": {
+          "ndcg_at_10": 75.24,
+          "mrr_at_10": 70.62,
+          "recall_at_1": 60.69,
+          "recall_at_10": 89.6,
+          "recall_at_100": 97.91,
+          "num_queries": 8291,
+          "num_corpus": 1204,
+          "elapsed_s": 54.79
+        },
+        "scifact-tr": {
+          "ndcg_at_10": 65.48,
+          "mrr_at_10": 62.81,
+          "recall_at_1": 52.58,
+          "recall_at_10": 76.41,
+          "recall_at_100": 89.5,
+          "num_queries": 300,
+          "num_corpus": 5183,
+          "elapsed_s": 306.55
+        },
+        "nfcorpus-tr": {
+          "ndcg_at_10": 29.75,
+          "mrr_at_10": 49.22,
+          "recall_at_1": 4.79,
+          "recall_at_10": 14.4,
+          "recall_at_100": 29.65,
+          "num_queries": 323,
+          "num_corpus": 3633,
+          "elapsed_s": 132.54
+        }
+      },
+      "retrieval_mean_ndcg_at_10": 64.07
+    },
+    {
+      "key": "multilingual-e5-large",
+      "name": "intfloat/multilingual-e5-large",
+      "params_m": 560,
+      "embedding_dim": 1024,
+      "dtype": "float16",
+      "prompt_style": "e5_prefix",
+      "load_time_s": 3.23,
+      "peak_vram_mb": 1178.8,
+      "stsb_tr": {
+        "spearman": 0.816308,
+        "spearman_pct": 81.63,
+        "pearson": 0.816678,
+        "pearson_pct": 81.67,
+        "elapsed_s": 7.23
+      },
+      "retrieval": {
+        "tquad": {
+          "ndcg_at_10": 88.68,
+          "mrr_at_10": 85.01,
+          "recall_at_1": 74.78,
+          "recall_at_10": 99.55,
+          "recall_at_100": 100.0,
+          "num_queries": 892,
+          "num_corpus": 275,
+          "elapsed_s": 3.79
+        },
+        "squad-tr": {
+          "ndcg_at_10": 79.12,
+          "mrr_at_10": 75.0,
+          "recall_at_1": 65.9,
+          "recall_at_10": 91.89,
+          "recall_at_100": 98.64,
+          "num_queries": 8291,
+          "num_corpus": 1204,
+          "elapsed_s": 30.05
+        },
+        "scifact-tr": {
+          "ndcg_at_10": 65.47,
+          "mrr_at_10": 62.15,
+          "recall_at_1": 49.63,
+          "recall_at_10": 78.84,
+          "recall_at_100": 91.49,
+          "num_queries": 300,
+          "num_corpus": 5183,
+          "elapsed_s": 71.72
+        },
+        "nfcorpus-tr": {
+          "ndcg_at_10": 28.3,
+          "mrr_at_10": 45.63,
+          "recall_at_1": 4.71,
+          "recall_at_10": 13.64,
+          "recall_at_100": 27.58,
+          "num_queries": 323,
+          "num_corpus": 3633,
+          "elapsed_s": 52.24
+        }
+      },
+      "retrieval_mean_ndcg_at_10": 65.39
+    },
+    {
+      "key": "bge-m3",
+      "name": "BAAI/bge-m3",
+      "params_m": 568,
+      "embedding_dim": 1024,
+      "dtype": "float16",
+      "prompt_style": "none",
+      "load_time_s": 2.76,
+      "peak_vram_mb": 4805.3,
+      "stsb_tr": {
+        "spearman": 0.796,
+        "spearman_pct": 79.6,
+        "pearson": 0.794758,
+        "pearson_pct": 79.48,
+        "elapsed_s": 6.46
+      },
+      "retrieval": {
+        "tquad": {
+          "ndcg_at_10": 90.24,
+          "mrr_at_10": 87.2,
+          "recall_at_1": 77.8,
+          "recall_at_10": 99.1,
+          "recall_at_100": 99.89,
+          "num_queries": 892,
+          "num_corpus": 275,
+          "elapsed_s": 4.65
+        },
+        "squad-tr": {
+          "ndcg_at_10": 76.67,
+          "mrr_at_10": 72.36,
+          "recall_at_1": 63.01,
+          "recall_at_10": 90.07,
+          "recall_at_100": 98.4,
+          "num_queries": 8291,
+          "num_corpus": 1204,
+          "elapsed_s": 29.51
+        },
+        "scifact-tr": {
+          "ndcg_at_10": 59.63,
+          "mrr_at_10": 56.44,
+          "recall_at_1": 45.29,
+          "recall_at_10": 72.38,
+          "recall_at_100": 89.1,
+          "num_queries": 300,
+          "num_corpus": 5183,
+          "elapsed_s": 93.19
+        },
+        "nfcorpus-tr": {
+          "ndcg_at_10": 28.26,
+          "mrr_at_10": 46.92,
+          "recall_at_1": 4.2,
+          "recall_at_10": 13.27,
+          "recall_at_100": 26.04,
+          "num_queries": 323,
+          "num_corpus": 3633,
+          "elapsed_s": 59.1
+        }
+      },
+      "retrieval_mean_ndcg_at_10": 63.7
+    }
+  ]
+}

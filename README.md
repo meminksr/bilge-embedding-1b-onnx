@@ -134,6 +134,10 @@ python scripts/benchmark_cpu.py --base-model ./Bilge-embedding-1B-base --output-
 # 7. Standart TR-MTEB doğruluk testleri (STSb-TR Spearman ve TQuAD Retrieval)
 python scripts/eval_stsb_tr.py --base-model ./Bilge-embedding-1B-base --output-dir ./outputs/Bilge-embedding-1B-onnx
 python scripts/eval_retrieval_tr.py --dataset tquad --base-model ./Bilge-embedding-1B-base --output-dir ./outputs/Bilge-embedding-1B-onnx
+
+# 8. Rakip modellerle (multilingual-e5-large & BGE-M3) 5 TR-MTEB doğruluk ve izole CPU hız/RAM karşılaştırması
+python scripts/eval_competitors.py --base-model ./Bilge-embedding-1B-base --output-dir ./outputs/Bilge-embedding-1B-onnx
+python scripts/benchmark_competitors_cpu.py --output-dir ./outputs/Bilge-embedding-1B-onnx
 ```
 
 ---
@@ -215,6 +219,30 @@ Tüm 5 Bilge sürümü, standart **TR-MTEB** veri setlerinin tam test bölümler
 | **ONNX INT4 (CPU, 643 MB)** | `872.5s` | **`85.78`** | **`82.13`** | `97.20` | **`87.26`** | `85.53` |
 
 > **Önemli Doğruluk Bulguları:** (1) `ONNX FP32` dönüşümü `TQuAD`'da `85.81/82.16/97.20` ile tamamen kayıpsızdır. (2) Gömme tablosunun 8-bit nicelenmesi (`INT8-Full`, `1210 MB`) eski `INT8` sürümünü (`2054 MB`) hem hızda hem doğrulukta geçmiştir. (3) Blok bazlı `ONNX INT4` (`643 MB`, 7.52x sıkıştırma) `STSb-TR`'de `84.07`, `TQuAD`'da `85.78` nDCG@10 ile sıfıra yakın doğruluk kaybı vermiştir. *(Not: Temel modelin ön-eğitim/karşılaştırmalı eğitim verisinin bu çeviri setleriyle olası örtüşme/sızıntı durumu harici olarak doğrulanmamıştır.)*
+
+### 7. Rakip Model Karşılaştırması ve Final CPU Pareto Tablosu
+
+`Bilge-embedding-1B`, aynı 5 standart **TR-MTEB** veri setinde (toplam 11.185 sorgu/çift, 10.295 Türkçe belge) ve aynı CPU donanımında (`AMD Ryzen 7 6800H`, 8 thread, izole alt süreçler) 560M parametreli çok dilli rakiplerle kıyaslanmıştır. Ham veriler [`sonuclar/competitors_trmteb_results.json`](sonuclar/competitors_trmteb_results.json) ve [`sonuclar/competitors_cpu_performance.json`](sonuclar/competitors_cpu_performance.json) dosyalarındadır.
+
+#### 5 Standart TR-MTEB Veri Seti (Her Modele Kendi Resmi Prompt Kuralı ile)
+
+| Model | Parametre | Boyut | `STSb-TR` *(Spearman)* | `TQuAD` *(nDCG@10)* | `SQuAD-TR` *(nDCG@10)* | `SciFact-TR` *(nDCG@10)* | `NFCorpus-TR` *(nDCG@10)* | **Retrieval Ort.** | **Genel Ort.** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`Bilge-embedding-1B`** | `1.27B` | `2048` | **`84.06`** | `85.81` | `75.24` | **`65.48`** | **`29.75`** | `64.07` | **`74.07`** |
+| **`multilingual-e5-large`** | `560M` | `1024` | `81.63` | `88.68` | **`79.12`** | `65.47` | `28.30` | **`65.39`** | `73.51` |
+| **`BAAI/bge-m3`** | `568M` | `1024` | `79.60` | **`90.24`** | `76.67` | `59.63` | `28.26` | `63.70` | `71.65` |
+
+#### Final Pareto Tablosu: Doğruluk × CPU Gecikme × Tepe RAM (`AMD Ryzen 7 6800H`, 8 Thread)
+
+| Model / Sürüm | Disk | Tepe RAM (CPU) | `b=1, 64 tok` p50 | `b=8, 256 tok` (`tok/s`) | 8 Türkçe Cümle Token Sayısı | `STSb-TR` | Retrieval Ort. |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Bilge-1B PyTorch FP32 (CPU)** | `2419 MB` | `7262 MB` | `1096.5 ms` | `146 tok/s` | **`140`** | `84.06` | `64.07` |
+| **Bilge-1B ONNX INT8-Full (CPU)** | `1211 MB` | **`1290 MB`** | **`227.2 ms`** | `282 tok/s` | **`140`** | `83.54` | ~`64.0` |
+| **Bilge-1B ONNX INT4 (CPU)** | **`643 MB`** | **`924 MB`** | `379.7 ms` | `174 tok/s` | **`140`** | **`84.07`** | ~`64.0` |
+| **multilingual-e5-large (PyTorch CPU)** | `2136 MB` | `2300 MB` | `286.1 ms` | **`546 tok/s`** | `199` *(+%42.1)* | `81.63` | **`65.39`** |
+| **BAAI/bge-m3 (PyTorch CPU)** | `2166 MB` | `2255 MB` | **`225.5 ms`** | `522 tok/s` | `199` *(+%42.1)* | `79.60` | `63.70` |
+
+> **"1B Parametreli Modeli CPU'da Çalıştırmaya Değer mi?" Özeti:** Ham PyTorch haliyle hayır (`7.26 GB RAM`, `1096 ms`). Ancak **`Bilge-1B ONNX INT8-Full` (`1290 MB RAM`, `227.2 ms`)**, yarı boyuttaki 560M rakiplerin PyTorch CPU sürümünden (**`2300 MB RAM`**, `286.1 ms`) **~1 GB daha az RAM** tüketip tekli canlı sorguda daha hızlı çalışmakta ve Türkçe tokenizer'ı ile aynı metni **%29.6 daha az token** ile işlemektedir. Canlı Türkçe STS, uzun uzmanlık belgeleri (>512 token) ve düşük RAM (<1.3 GB) ortamlarında `Bilge-1B ONNX INT8-Full` / `INT4` güçlü bir tercihtir; CPU'da büyük batch toplu indeksleme ve kısa ansiklopedik QA için 560M `multilingual-e5-large` daha yüksek throughput sunar.
 
 ---
 
