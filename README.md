@@ -144,6 +144,9 @@ python scripts/analyze_vector_quantization.py --base-model ./Bilge-embedding-1B-
 
 # 10. Uzun metin bozulması (512-4096 token) ve parçalama (chunking) stratejileri testi
 python scripts/eval_long_context.py --base-model ./Bilge-embedding-1B-base --output-dir ./outputs/Bilge-embedding-1B-onnx
+
+# 11. Tüm deney sonuçlarından yayın kalitesinde 4 grafik (assets/fig*.png) üretme
+python scripts/plot_results.py --benchmarks-dir ./sonuclar --out-dir ./assets
 ```
 
 ---
@@ -200,6 +203,8 @@ Tüm 5 sürüm birbirinden **izole alt süreçlerde** (`warmup=2`, `runs=5`) öl
 
 > **Önemli Sistem Bulgusu:** x86 CPU (AVX2) üzerinde embedding çıkarımı çoklu token işlediği için işlem ağırlıklıdır (*compute-bound*). Bu nedenle **`ONNX INT8-Full`** hız–bellek dengesinde en iyi sonuçları verirken (PyTorch CPU'ya göre **5.63x daha az RAM**, kısa sorguda **4.83x daha düşük gecikme**), **`ONNX INT4`** 4-bit paket açma (*dequantize*) maliyeti nedeniyle hızda INT8'in gerisinde kalmakta ancak **`924 MB` Tepe RAM** (**7.86x** tasarruf) ile en düşük bellek/disk ayak izini sunmaktadır.
 
+![İzole CPU Performans Karşılaştırması](assets/fig1_cpu_performance.png)
+
 ### 6. Standart Türkçe Benchmark Sonuçları (TR-MTEB: `STSb-TR` & `TQuAD`)
 
 Tüm 5 Bilge sürümü, standart **TR-MTEB** veri setlerinin tam test bölümleri üzerinde ölçülmüştür. Ham veriler [`sonuclar/stsb_tr_results.json`](sonuclar/stsb_tr_results.json) ve [`sonuclar/retrieval_tquad_results.json`](sonuclar/retrieval_tquad_results.json) dosyalarındadır.
@@ -250,6 +255,8 @@ Tüm 5 Bilge sürümü, standart **TR-MTEB** veri setlerinin tam test bölümler
 
 > **"1B Parametreli Modeli CPU'da Çalıştırmaya Değer mi?" Özeti:** Ham PyTorch haliyle hayır (`7.26 GB RAM`, `1096 ms`). Ancak **`Bilge-1B ONNX INT8-Full` (`1290 MB RAM`, `227.2 ms`)**, yarı boyuttaki 560M rakiplerin PyTorch CPU sürümünden (**`2300 MB RAM`**, `286.1 ms`) **~1 GB daha az RAM** tüketip tekli canlı sorguda daha hızlı çalışmakta ve Türkçe tokenizer'ı ile aynı metni **%29.6 daha az token** ile işlemektedir. Canlı Türkçe STS, uzun uzmanlık belgeleri (>512 token) ve düşük RAM (<1.3 GB) ortamlarında `Bilge-1B ONNX INT8-Full` / `INT4` güçlü bir tercihtir; CPU'da büyük batch toplu indeksleme ve kısa ansiklopedik QA için 560M `multilingual-e5-large` daha yüksek throughput sunar.
 
+![TR-MTEB Doğruluk Karşılaştırması ve CPU Pareto Sınırı](assets/fig2_pareto_trmteb.png)
+
 ### 8. Vektör Niceleme Derin Analizi: Kalibrasyon Boyutu & İki Aşamalı Arama Eğrisi
 
 Veri sızıntısı olmadan (`tquad + squad-tr + nfcorpus-tr` kalibrasyon havuzu; hiç görülmemiş `STSb-TR` ve `SciFact-TR` 5.183 belge test setleri) yapılan deney sonuçları [`sonuclar/vector_quant_analysis.json`](sonuclar/vector_quant_analysis.json) dosyasındadır.
@@ -274,6 +281,8 @@ Veri sızıntısı olmadan (`tquad + squad-tr + nfcorpus-tr` kalibrasyon havuzu;
 | 2-Aşamalı `ubinary → int8` | **`k = 20`** *(%0.39)* | `65.67` | **`100.3%`** | `76.19` |
 | 2-Aşamalı `ubinary → int8` | **`k = 50`** *(%0.96 — doyum)* | **`65.75`** | **`100.4%`** | **`76.52`** |
 | 2-Aşamalı `ubinary → fp32` | `k = 20` / `k = 100` | `65.55` / `65.49` | `100.1%` / `100.0%` | `76.58` / `76.41` |
+
+![Vektör Niceleme Kalibrasyon Boyutu ve İki Aşamalı Arama Eğrisi](assets/fig3_vector_quant_twostage.png)
 
 ### 9. Uzun Metin Bozulması (512–4096 Token) ve Parçalama (Chunking) Stratejileri
 
@@ -300,6 +309,8 @@ Modelin `2048` token eğitim sınırının ötesindeki davranışını ve parça
 | **`chunk512_max` *(512, ov=64 + Max)*** | **`82.02`** | **`75.83`** | **`87.41`** | **`82.83`** | **`96.67`** | **`27.91s`** | **`2705 MB`** |
 
 > **Uzun Metin Bulgusu:** Mean Pooling kaynaklı vektör seyrelmesi ve *Lost in the Middle* etkisi nedeniyle uzun belgeleri tek vektörle kodlamak (`direct_4096: 33.73`) veya kırpmak (`trunc_2048: 27.06`) ciddi kayıp oluşturur. **`512` token / `64` overlap + Max-Score (`82.02` nDCG@10, `%96.67` Recall@10)** hem orta/son konumlardaki kaybı tamamen ortadan kaldırır hem de karesel dikkat maliyeti nedeniyle tek parça 4096 kodlamadan daha hızlı (`27.91s` vs `31.23s`) çalışır.
+
+![Uzun Metin Bozulması ve Parçalama Stratejileri](assets/fig4_long_context_chunking.png)
 
 ---
 

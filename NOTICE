@@ -1,16 +1,37 @@
-This repository contains ONNX conversion, dynamic INT8 quantization, Turkish embedding
-calibration, benchmarking scripts, and zero-PyTorch ONNX Runtime inference utilities
-developed for `BILGEM-AI/Bilge-embedding-1B` by TÜBİTAK BİLGEM.
+meminksr-Bilge-embedding-1B-ONNX
 
-Built with Bilge — https://bilge.gov.tr/license
 Bilge ile geliştirilmiştir — https://bilge.gov.tr/license
+Built with Bilge — https://bilge.gov.tr/license
 
-This is an independent, community-maintained project and is NOT an official
-release of, or endorsed by, TÜBİTAK BİLGEM.
+Attribution
+-----------
+This package is an independent, community-maintained ONNX and quantization
+derivative of BILGEM-AI/Bilge-embedding-1B, originally developed by
+TÜBİTAK BİLGEM and distributed under the TÜBİTAK Bilge Community License
+Agreement (bilge-community-1.0), which incorporates the Apache License,
+Version 2.0 (Part II) together with Bilge Additional Terms (Part I).
 
-Note on Licensing:
-- The source code in this repository is licensed under the Apache License, Version 2.0 (see LICENSE).
-- The underlying `BILGEM-AI/Bilge-embedding-1B` model weights, tokenizer, and derived ONNX
-  model weights hosted separately at `https://huggingface.co/meminksr/meminksr-Bilge-embedding-1B-ONNX`
-  are governed by the TÜBİTAK Bilge Community License Agreement (`bilge-community-1.0`):
-  https://bilge.gov.tr/license
+This derivative package is NOT an official release of, and is NOT affiliated
+with or endorsed by, TÜBİTAK BİLGEM.
+
+Summary of Modifications (Apache License 2.0, Section 4)
+--------------------------------------------------------
+Compared to the upstream BILGEM-AI/Bilge-embedding-1B repository:
+1. Exported the bidirectional Llama encoder with integrated Mean Pooling and
+   L2 Normalization to ONNX FP32 format (onnx/model.onnx, onnx/model.onnx_data).
+2. Applied ONNX Runtime weight quantization variants:
+   - Dynamic QUInt8 on MatMul and Gemm layers (onnx/model_int8.onnx, onnx/model_int8.onnx_data).
+   - Full dynamic QUInt8 including the 144K token embedding Gather table (onnx/model_int8_full.onnx, onnx/model_int8_full.onnx_data).
+   - 4-bit block-wise MatMulNBits and GatherBlockQuantized (block_size=128, opset 21) quantization (onnx/model_int4.onnx, onnx/model_int4.onnx_data).
+3. Computed per-dimension Turkish INT8 embedding calibration ranges
+   (calibration/int8_ranges.npy, calibration/calibration_meta.json).
+4. Added a zero-PyTorch ONNX Runtime inference and INT8/Binary embedding
+   quantization module (bilge_onnx.py) and reproducible conversion, calibration,
+   and benchmark scripts (scripts/).
+5. Updated the output config.json to set "pad_token_id": 2 (matching <|pad|>)
+   and removed PyTorch-only "auto_map" entries not applicable to ONNX runtime.
+
+License
+-------
+Subject to the TÜBİTAK Bilge Community License Agreement (bilge-community-1.0):
+https://bilge.gov.tr/license
