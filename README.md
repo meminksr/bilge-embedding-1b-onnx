@@ -141,6 +141,9 @@ python scripts/benchmark_competitors_cpu.py --output-dir ./outputs/Bilge-embeddi
 
 # 9. Kalibrasyon boyutu / yüzdelik kırpma ve 2 aşamalı arama (k-Recall) eğrisi analizi
 python scripts/analyze_vector_quantization.py --base-model ./Bilge-embedding-1B-base --output-dir ./outputs/Bilge-embedding-1B-onnx
+
+# 10. Uzun metin bozulması (512-4096 token) ve parçalama (chunking) stratejileri testi
+python scripts/eval_long_context.py --base-model ./Bilge-embedding-1B-base --output-dir ./outputs/Bilge-embedding-1B-onnx
 ```
 
 ---
@@ -271,6 +274,32 @@ Veri sızıntısı olmadan (`tquad + squad-tr + nfcorpus-tr` kalibrasyon havuzu;
 | 2-Aşamalı `ubinary → int8` | **`k = 20`** *(%0.39)* | `65.67` | **`100.3%`** | `76.19` |
 | 2-Aşamalı `ubinary → int8` | **`k = 50`** *(%0.96 — doyum)* | **`65.75`** | **`100.4%`** | **`76.52`** |
 | 2-Aşamalı `ubinary → fp32` | `k = 20` / `k = 100` | `65.55` / `65.49` | `100.1%` / `100.0%` | `76.58` / `76.41` |
+
+### 9. Uzun Metin Bozulması (512–4096 Token) ve Parçalama (Chunking) Stratejileri
+
+Modelin `2048` token eğitim sınırının ötesindeki davranışını ve parçalama yöntemlerini ölçmek için TQuAD + SQuAD-TR paragraflarından gerçekçi uzun Türkçe belgeler oluşturulmuştur. Ham veriler [`sonuclar/long_context_results.json`](sonuclar/long_context_results.json) dosyasındadır.
+
+#### Doğrudan Kodlama Uzunluk Bozulma Eğrisi (Hedef Paragraf ~%75 Derinlikte, 60 Belge)
+
+| Belge Uzunluğu (Token) | `nDCG@10` | `MRR@10` | `Recall@1` | `Recall@10` | Kodlama Süresi (GPU) |
+|---|---:|---:|---:|---:|---:|
+| `512` token | **`75.05`** | `70.80` | `61.67` | `88.33` | `3.32s` |
+| `1024` token | `55.67` | `49.25` | `40.00` | `76.67` | `6.57s` |
+| `2048` token *(eğitim sınırı)* | `28.54` | `24.60` | `18.33` | `41.67` | `14.55s` |
+| `4096` token *(sınır ötesi)* | `13.79` | `10.41` | `5.00` | `25.00` | `32.08s` |
+
+#### ~4.000 Token'lık Uzun Türkçe Belgelerde Strateji Karşılaştırması (Ort. 3.972 Token, 60 Belge: Baş / Orta / Son)
+
+| Strateji | Genel `nDCG@10` | Başta (~%8) | Ortada (~%62) | Sonda (~%90) | Genel `Recall@10` | Süre (GPU) | Peak VRAM |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `trunc_2048` *(2048'de kırp)* | `27.06` | `59.68` | `13.51` | `8.00` | `45.00` | `15.05s` | `2572 MB` |
+| `direct_4096` *(Tek parça 4096)* | `33.73` | `43.51` | `20.40` | `37.29` | `58.33` | `31.23s` | `2732 MB` |
+| `chunk1024_mean` *(1024 + Ort.)* | `27.74` | `13.40` | `34.49` | `35.32` | `46.67` | `29.56s` | `2708 MB` |
+| `chunk512_mean` *(512 + Ort.)* | `41.26` | `41.33` | `45.96` | `36.49` | `60.00` | `27.91s` | `2705 MB` |
+| `chunk1024_max` *(1024 + Max)* | `52.53` | `47.43` | `53.85` | `56.31` | `71.67` | `29.56s` | `2708 MB` |
+| **`chunk512_max` *(512, ov=64 + Max)*** | **`82.02`** | **`75.83`** | **`87.41`** | **`82.83`** | **`96.67`** | **`27.91s`** | **`2705 MB`** |
+
+> **Uzun Metin Bulgusu:** Mean Pooling kaynaklı vektör seyrelmesi ve *Lost in the Middle* etkisi nedeniyle uzun belgeleri tek vektörle kodlamak (`direct_4096: 33.73`) veya kırpmak (`trunc_2048: 27.06`) ciddi kayıp oluşturur. **`512` token / `64` overlap + Max-Score (`82.02` nDCG@10, `%96.67` Recall@10)** hem orta/son konumlardaki kaybı tamamen ortadan kaldırır hem de karesel dikkat maliyeti nedeniyle tek parça 4096 kodlamadan daha hızlı (`27.91s` vs `31.23s`) çalışır.
 
 ---
 
