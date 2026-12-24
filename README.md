@@ -138,6 +138,9 @@ python scripts/eval_retrieval_tr.py --dataset tquad --base-model ./Bilge-embeddi
 # 8. Rakip modellerle (multilingual-e5-large & BGE-M3) 5 TR-MTEB doğruluk ve izole CPU hız/RAM karşılaştırması
 python scripts/eval_competitors.py --base-model ./Bilge-embedding-1B-base --output-dir ./outputs/Bilge-embedding-1B-onnx
 python scripts/benchmark_competitors_cpu.py --output-dir ./outputs/Bilge-embedding-1B-onnx
+
+# 9. Kalibrasyon boyutu / yüzdelik kırpma ve 2 aşamalı arama (k-Recall) eğrisi analizi
+python scripts/analyze_vector_quantization.py --base-model ./Bilge-embedding-1B-base --output-dir ./outputs/Bilge-embedding-1B-onnx
 ```
 
 ---
@@ -243,6 +246,31 @@ Tüm 5 Bilge sürümü, standart **TR-MTEB** veri setlerinin tam test bölümler
 | **BAAI/bge-m3 (PyTorch CPU)** | `2166 MB` | `2255 MB` | **`225.5 ms`** | `522 tok/s` | `199` *(+%42.1)* | `79.60` | `63.70` |
 
 > **"1B Parametreli Modeli CPU'da Çalıştırmaya Değer mi?" Özeti:** Ham PyTorch haliyle hayır (`7.26 GB RAM`, `1096 ms`). Ancak **`Bilge-1B ONNX INT8-Full` (`1290 MB RAM`, `227.2 ms`)**, yarı boyuttaki 560M rakiplerin PyTorch CPU sürümünden (**`2300 MB RAM`**, `286.1 ms`) **~1 GB daha az RAM** tüketip tekli canlı sorguda daha hızlı çalışmakta ve Türkçe tokenizer'ı ile aynı metni **%29.6 daha az token** ile işlemektedir. Canlı Türkçe STS, uzun uzmanlık belgeleri (>512 token) ve düşük RAM (<1.3 GB) ortamlarında `Bilge-1B ONNX INT8-Full` / `INT4` güçlü bir tercihtir; CPU'da büyük batch toplu indeksleme ve kısa ansiklopedik QA için 560M `multilingual-e5-large` daha yüksek throughput sunar.
+
+### 8. Vektör Niceleme Derin Analizi: Kalibrasyon Boyutu & İki Aşamalı Arama Eğrisi
+
+Veri sızıntısı olmadan (`tquad + squad-tr + nfcorpus-tr` kalibrasyon havuzu; hiç görülmemiş `STSb-TR` ve `SciFact-TR` 5.183 belge test setleri) yapılan deney sonuçları [`sonuclar/vector_quant_analysis.json`](sonuclar/vector_quant_analysis.json) dosyasındadır.
+
+#### Kalibrasyon Boyutu ve Yüzdelik Kırpma (`FP32 Referans: STSb = 84.06, SciFact nDCG@10 = 65.48`)
+
+| Kalibrasyon Kümesi | Yöntem | Ort. Aralık (`max-min`) | `STSb-TR` | `SciFact-TR` *(nDCG@10)* | `SciFact-TR` *(R@10)* |
+|---|---|---:|---:|---:|---:|
+| `167 örnek` *(5 prompt)* | `Min-Max (0–100%)` | `0.1043` | **`85.02`** | **`66.92`** | `78.92` |
+| `N = 50` | `Min-Max` / `p0.5–99.5` | `0.0910` / `0.0871` | `84.90` / `84.89` | `66.47` / `66.42` | `79.09` / **`79.42`** |
+| `N = 1000` | `Min-Max` / `p0.5–99.5` | `0.1307` / `0.1028` | `84.79` / `84.85` | `66.29` / `66.38` | `78.42` / `78.76` |
+| `N = 5000` | `Min-Max (0–100%)` | `0.1475` | `84.81` | `66.28` | `78.76` |
+| **`N = 5000`** | **`p0.5–99.5` *(kırpılmış)*** | **`0.1038`** | `84.83` | **`66.58`** | `79.09` |
+
+#### İki Aşamalı Arama (`ubinary` Ön Eleme → `int8` / `fp32` Yeniden Puanlama, `SciFact-TR` 5.183 Belge)
+
+| Strateji | Aday (`k`) | `nDCG@10` | FP32 Geri Kazanım | `Recall@10` |
+|---|---:|---:|---:|---:|
+| Tam `FP32` *(8192 B)* | `5183` | `65.48` | `100.0%` | `76.41` |
+| Saf 1-Aşamalı `ubinary` *(256 B, 32x)* | `5183` | `62.80` | `95.9%` | `75.24` |
+| 2-Aşamalı `ubinary → int8` | `k = 10` | `65.26` | `99.7%` | `75.24` |
+| 2-Aşamalı `ubinary → int8` | **`k = 20`** *(%0.39)* | `65.67` | **`100.3%`** | `76.19` |
+| 2-Aşamalı `ubinary → int8` | **`k = 50`** *(%0.96 — doyum)* | **`65.75`** | **`100.4%`** | **`76.52`** |
+| 2-Aşamalı `ubinary → fp32` | `k = 20` / `k = 100` | `65.55` / `65.49` | `100.1%` / `100.0%` | `76.58` / `76.41` |
 
 ---
 
