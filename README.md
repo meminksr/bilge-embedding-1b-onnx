@@ -5,7 +5,8 @@
 
 Bu depo, **TÜBİTAK BİLGEM** tarafından geliştirilen [`BILGEM-AI/Bilge-embedding-1B`](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B) Türkçe metin gömme (embedding) modelini **ONNX FP32 / INT8** formatına dönüştürmek, **kalibreli INT8 (4x) & Binary (32x)** vektör niceleme aralıklarını hesaplamak, doğrulamak ve **PyTorch / Transformers bağımlılığı olmadan** CPU üzerinde çalıştırmak için hazırlanan bağımsız bir topluluk projesidir *(resmi bir TÜBİTAK BİLGEM yayını değildir)*.
 
-- **ONNX Model Ağırlıkları (Hugging Face):** [meminksr/meminksr-Bilge-embedding-1B-ONNX](https://huggingface.co/meminksr/meminksr-Bilge-embedding-1B-ONNX)
+- **ONNX Tam Nicelenmiş Ağırlıklar (`INT8-Full` 1.21 GB & `INT4` 643 MB — Önerilen):** [meminksr/meminksr-Bilge-embedding-1B-ONNX-Full](https://huggingface.co/meminksr/meminksr-Bilge-embedding-1B-ONNX-Full)
+- **ONNX FP32 & Klasik INT8 Ağırlıkları (Hugging Face):** [meminksr/meminksr-Bilge-embedding-1B-ONNX](https://huggingface.co/meminksr/meminksr-Bilge-embedding-1B-ONNX)
 - **Temel Model (TÜBİTAK BİLGEM):** [BILGEM-AI/Bilge-embedding-1B](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B)
 
 ---
@@ -38,6 +39,10 @@ pip install -r requirements-inference.txt
 Hugging Face deposundaki `onnx/`, `tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json`, `config.json` ve `config_sentence_transformers.json` dosyalarını yerel bir klasöre (ör. `./Bilge-embedding-1B-onnx`) indirin. Bu depodaki `calibration/` klasörü de aynı dizinde bulunduğunda `BilgeOnnxEmbedder` kalibrasyon aralıklarını otomatik yükler:
 
 ```bash
+# Önerilen (INT8-Full 1.21 GB & INT4 643 MB):
+hf download meminksr/meminksr-Bilge-embedding-1B-ONNX-Full --local-dir ./meminksr-Bilge-embedding-1B-ONNX-Full
+
+# Veya FP32 & Klasik INT8 sürümü:
 hf download meminksr/meminksr-Bilge-embedding-1B-ONNX --local-dir ./meminksr-Bilge-embedding-1B-ONNX
 ```
 
